@@ -43,6 +43,10 @@
       <h2>When the east longitude is smaller than the west</h2>
       <p>Points at <code>[179, 10]</code> and <code>[-179, 12]</code> sit two degrees of longitude apart across the antimeridian. Their tight bbox is <code>[179, 10, -179, 12]</code>. Sorting the longitudes numerically would describe the other 358 degrees.</p>
       <p>This example uses separate points. If a line or polygon crosses the dateline, RFC 7946 recommends cutting it there. A bbox change alone cannot split the geometry. See <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.9">RFC 7946 on antimeridian cutting</a> and <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5.2">antimeridian bounding boxes</a>.</p>
+
+      <h2>When a bbox reaches a pole</h2>
+      <p>A slice touching the North Pole can use <code>[10, 80, 20, 90]</code>. A cap covering every longitude can use <code>[-180, 80, 180, 90]</code>. The same rule applies at −90° for the South Pole. <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5.3">RFC 7946 on polar bounding boxes</a>.</p>
+      <p>The checker uses the supplied coordinate segments. A declared full polar cap may need manual review when its rings leave the coverage uncertain.</p>
       <h2>Check a declared bbox against a file</h2>
       <p>If a point falls outside a declared box, a spatial filter using that box can miss it. If every point is inside a larger box, decide whether that extra coverage is intentional before changing it. The <a href="/#workflow">GeoJSON bbox checker</a> shows the declared and calculated values side by side.</p>
     </main>

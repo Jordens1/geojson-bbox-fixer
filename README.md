@@ -8,19 +8,25 @@ Node.js 20+:
 
     npm start
 
-Open http://127.0.0.1:8788/. Run npm test for the engine regression suite. Run npm run build to create the deployable dist/ directory. Deploy dist/ to Cloudflare Pages; a Node process is not required in production. The build fingerprints CSS and JavaScript URLs so returning visitors load matching assets after a release. The generated `_headers` file applies the local preview's CSP and other security headers, asks browsers to revalidate HTML, and limits `noindex` to Pages-hosted preview URLs so a custom domain can be indexed.
+Open http://127.0.0.1:8788/. Run npm test for the engine and build regression suites. Run npm run build to create the deployable dist/ directory. Deploy dist/ to Cloudflare Pages; a Node process is not required in production. Built CSS and JavaScript filenames contain a content hash, and the checker and guide HTML revalidate on subsequent visits. The published `_headers` file applies the local preview's CSP and other security headers, caches fingerprinted assets as immutable, and limits `noindex` to Pages-hosted preview URLs so a custom domain can be indexed.
 
 ## Boundaries
 
-- Maximum input: 5 MiB; maximum 200,000 positions and 64 nested JSON levels.
+- Input supports up to 5 MiB, 200,000 positions, 500,000 total JSON arrays and objects, and 64 levels of nesting.
 - Checks bbox members on GeoJSON objects. Other objects such as properties are preserved and not treated as GeoJSON.
 - A difference from the **tight** calculated box is not necessarily an RFC violation. A broader declared bbox may be intentional.
 - Difference explanations distinguish coordinates outside the declared bbox, broader boxes, and unusable bbox values. Wrapped antimeridian cases use neutral wording when containment is uncertain.
+- The checker uses coordinate coverage for polar slices and caps. When a polygon ring leaves a declared polar cap uncertain, the checker marks the bbox unverifiable and blocks automatic repair.
 - Each calculated bbox can be copied as a compact JSON array in longitude, latitude, then optional elevation order. A manual copy value appears when clipboard access fails.
+- A root `FeatureCollection` or `GeometryCollection` without a declared bbox can contain separate 2D and 3D members. The tool checks each member in its own dimension. Mixed 2D/3D collections support child bbox repair only. Positions within an individual geometry use a uniform dimension.
 - The tool does not repair coordinates, antimeridian crossing geometry, projection, polygon topology or general GeoJSON validity.
+- Files with a recognized root EPSG:3857 declaration need re-exporting in WGS84 longitude and latitude before bbox inspection.
 - Empty/null geometry with a declared bbox cannot be verified, so automatic repair is blocked.
 - Input stays in the current browser tab. The original input is not overwritten; download is a new file.
-- The downloaded JSON is reserialized. Formatting changes, and browser number parsing can round unusually precise numeric literals. Compare the preview with the original when exact lexical representation matters.
+- The downloaded JSON is reserialized. Exports use compact formatting when the indented result would exceed 5 MiB. Adding bbox values can push a verified download over an import limit. The result shows which limits the download exceeds. Large results show a short preview, and Copy and Download include the entire document.
+- Suggested download names retain letters and numbers from the source filename, including non-ASCII names, and end in `-bbox-fixed.geojson`.
+- When a keyboard user repairs a bbox or adds a root bbox, focus moves to the verified output heading if the user keeps focus on the repair action. Tab then reaches the preview, Download and Copy.
+- Downloads and copies retain the original JSON number spellings in coordinates, properties, numeric IDs, and any bbox left in place. Calculated bounds use JavaScript numbers and the existing coordinate-comparison tolerance. Inspection checks polygon ring endpoints as JavaScript numbers. Before exporting a repair, the tool also checks the preserved decimal endpoint values and reports the ring path if they differ. Out-of-range longitude or latitude literals are rejected even if they round to an allowed endpoint. Numeric literals parsed as non-finite are rejected with their JSON path.
 
 ## Search indexing
 

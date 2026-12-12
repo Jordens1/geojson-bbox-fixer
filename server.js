@@ -4,7 +4,8 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const project = dirname(fileURLToPath(import.meta.url));
-const root = process.argv.includes('--dist') ? join(project, 'dist') : project;
+const servingDist = process.argv.includes('--dist');
+const root = servingDist ? join(project, 'dist') : project;
 const port = Number(process.env.PORT || 8788);
 const host = process.env.BBOX_HOST || '127.0.0.1';
 const types = {
@@ -14,6 +15,7 @@ const types = {
 };
 const pages = new Map([['/', 'index.html'], ['/geojson-bbox-format/', 'geojson-bbox-format/index.html']]);
 const assets = new Set(['/styles.css', '/favicon.svg', '/favicon.png', '/bbox-example.png', '/robots.txt', '/sitemap.xml', '/src/app.js', '/src/worker.js', '/src/engine.js']);
+const versionedAssetPath = /^\/assets\/(?:(?:app|worker|engine)\.[a-f0-9]{12}\.js|styles\.[a-f0-9]{12}\.css)$/;
 const redirects = new Map([
   ['/index.html', '/'], ['/geojson-bbox-mismatch-fixer', '/'], ['/geojson-bbox-mismatch-fixer/', '/'],
   ['/geojson-bbox-format', '/geojson-bbox-format/'], ['/geojson-bbox-format/index.html', '/geojson-bbox-format/'],
@@ -37,10 +39,12 @@ createServer(async (request, response) => {
       return;
     }
     const asset = pathname.replace(/^\/geojson-bbox-mismatch-fixer\//, '/');
-    const file = pages.get(pathname) ?? (assets.has(asset) ? asset.slice(1) : undefined);
+    const versioned = servingDist && versionedAssetPath.test(pathname);
+    const file = pages.get(pathname) ?? (versioned || assets.has(asset) ? asset.slice(1) : undefined);
     const relative = file ?? '404.html';
     const body = await readFile(join(root, relative));
-    response.writeHead(file ? 200 : 404, { 'Content-Type': types[extname(relative)], 'Cache-Control': 'no-store' });
+    const cacheControl = versioned ? 'public, max-age=31536000, immutable' : 'no-store';
+    response.writeHead(file ? 200 : 404, { 'Content-Type': types[extname(relative)], 'Cache-Control': cacheControl });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');

@@ -24,7 +24,7 @@
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/geojson-bbox-format/">Bbox format guide</a></nav>
+      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Bbox format guide (new tab)</a></nav>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">
@@ -36,7 +36,8 @@
       <section class="workspace" id="workflow" aria-label="GeoJSON checker workspace">
         <div class="panel input-panel">
           <div class="panel-heading"><div><span class="step-number">01</span><h2>Bring your GeoJSON</h2></div><span class="panel-caption">.geojson / .json · up to 5 MiB</span></div>
-          <div class="input-options"><label class="file-target" id="drop-zone" for="file-input"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop a file here</strong><span>or click to choose one from your device</span><input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json"></label><div class="input-or"><span>OR PASTE BELOW</span></div></div>
+          <div class="input-options"><label class="file-target" id="drop-zone" for="file-input"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop a file here</strong><span>or click to choose one from your device</span><input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" aria-describedby="file-status source-name"></label><div class="input-or"><span>OR PASTE BELOW</span></div></div>
+          <div id="file-status" class="status error file-status" role="status"></div>
           <label class="field-label" for="geojson-input">GeoJSON source <span id="source-name">Unsaved input</span></label>
           <textarea id="geojson-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a GeoJSON Feature, FeatureCollection, or Geometry here…"></textarea>
           <div class="input-footer"><button class="text-button" id="sample-button" type="button">Load an example ↗</button><button class="text-button" id="clear-button" type="button">Clear input</button><span id="input-size">0 B</span></div>
@@ -50,15 +51,37 @@
           <div id="result-content" hidden>
             <div class="metrics"><div><span>POSITIONS</span><strong id="position-count">—</strong></div><div><span>BOXES CHECKED</span><strong id="box-count">—</strong></div><div><span>DIFFERENCES</span><strong id="difference-count">—</strong></div></div>
             <div id="no-bbox-note" class="notice" hidden>The original input has no declared bbox. You can add one to the root object using the calculated coordinate extent.</div>
-            <div id="uncheckable-note" class="notice warning" hidden>One or more declared boxes have no coordinates to check. Automatic repair is disabled to avoid a partial result.</div>
+            <div id="mixed-dimensions-note" class="notice" hidden>This collection contains both 2D and 3D geometries. Declared member boxes are checked individually. A root bbox is unavailable.</div>
+            <div id="uncheckable-note" class="notice warning" hidden>One or more declared boxes could not be verified. Automatic repair is disabled to avoid a partial result.</div>
             <p class="comparison-note">A bbox that covers the data but is wider than its tight extent can still be valid GeoJSON. <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">About GeoJSON bbox ↗</a></p>
-            <div id="row-list" class="row-list" aria-label="Bbox comparison results"></div>
-            <div id="extent-preview" class="extent-preview" hidden><div class="preview-heading"><span>LONGITUDE EXTENT</span><span id="preview-path"></span></div><div class="axis-labels"><span>−180°</span><span>0°</span><span>+180°</span></div><div class="range-track" id="declared-track"><span class="range-label">DECLARED</span></div><div class="range-track" id="computed-track"><span class="range-label">CALCULATED</span></div><p>Range bands are a longitude guide, not a geographic map.</p></div>
+            <nav id="result-pagination" class="result-pagination" aria-label="Bbox result pages" hidden>
+              <p id="result-page-status" role="status"></p>
+              <div class="result-page-controls">
+                <button class="secondary-button" id="previous-result-page" type="button" aria-controls="row-list">Previous</button>
+                <button class="secondary-button" id="next-result-page" type="button" aria-controls="row-list">Next</button>
+                <form id="result-page-form" class="result-page-form">
+                  <label for="result-page-number">Page</label>
+                  <input id="result-page-number" type="number" min="1" required aria-describedby="result-page-total">
+                  <span id="result-page-total"></span>
+                  <button class="secondary-button" type="submit" aria-controls="row-list">Go</button>
+                </form>
+              </div>
+            </nav>
+            <div id="row-list" class="row-list" role="region" aria-label="Bbox comparison results" tabindex="0"></div>
+            <div id="extent-preview" class="extent-preview" hidden><div class="preview-heading"><span>LONGITUDE EXTENT</span><span id="preview-path"></span></div><div class="axis-labels"><span>−180°</span><span>0°</span><span>+180°</span></div><div class="range-track" id="declared-track"><span class="range-label">DECLARED</span></div><div class="range-track" id="computed-track"><span class="range-label">CALCULATED</span></div><p>Range bands show longitude only. The two ends mark the same meridian.</p><button class="row-inspect" id="locate-preview-row" type="button" aria-controls="row-list" hidden>Show this result</button></div>
             <div class="action-stack"><button class="primary-button" id="repair-button" type="button" hidden><span>Fix mismatched bbox values</span><span aria-hidden="true">→</span></button><button class="secondary-button" id="add-root-button" type="button" hidden>Add a root bbox instead</button></div>
           </div>
         </div>
       </section>
-      <section class="output-panel panel" id="output-panel" hidden aria-labelledby="output-title"><div class="panel-heading"><div><span class="step-number">03</span><h2 id="output-title">Your repaired file</h2></div><span class="panel-caption" id="output-caption">Ready to export</span></div><p>Only <code>bbox</code> fields are intentionally updated. JSON formatting is rewritten, and browser number parsing can round unusually precise numeric literals. Compare this preview with your original input.</p><textarea id="output-text" readonly aria-label="Repaired GeoJSON preview"></textarea><div class="output-actions"><button class="primary-button" id="download-button" type="button"><span>Download repaired GeoJSON</span><span aria-hidden="true">↓</span></button><button class="secondary-button" id="copy-button" type="button">Copy JSON</button></div></section>
+      <section class="output-panel panel" id="output-panel" hidden aria-labelledby="output-title">
+        <div class="panel-heading"><div><span class="step-number">03</span><h2 id="output-title" tabindex="-1">Your repaired file</h2></div><span class="panel-caption" id="output-caption">Ready to export</span></div>
+        <p>Repair rewrites JSON formatting and uses browser number precision for calculated <code>bbox</code> values. Other numbers keep their original spelling.</p>
+        <p id="output-import-warning" class="notice warning" hidden></p>
+        <p id="output-preview-note" hidden>Only the beginning of this file is shown. Copy JSON and Download repaired GeoJSON use the complete file.</p>
+        <textarea id="output-text" readonly aria-label="Repaired GeoJSON preview"></textarea>
+        <div class="output-actions"><button class="primary-button" id="download-button" type="button" aria-describedby="output-import-warning"><span>Download repaired GeoJSON</span><span aria-hidden="true">↓</span></button><button class="secondary-button" id="copy-button" type="button" aria-describedby="output-import-warning output-copy-status">Copy JSON</button></div>
+        <span id="output-copy-status" class="copy-feedback" role="status"></span>
+      </section>
       <section class="below-grid" aria-labelledby="example">
         <div>
           <h2 id="example">How to fix a GeoJSON bbox mismatch</h2>
@@ -75,7 +98,7 @@
             <div><dt>Declared bbox</dt><dd><code>[0, 0, 1, 1]</code></dd></div>
             <div><dt>Calculated bbox</dt><dd><code>[2, 2, 3, 3]</code></dd></div>
           </dl>
-          <p>The repair updates both boxes. Read the <a href="/geojson-bbox-format/">GeoJSON bbox format guide</a> for coordinate order, elevation, and boxes that cross the dateline.</p>
+          <p>The repair updates both boxes. Read the <a href="/geojson-bbox-format/" target="_blank" rel="noopener">GeoJSON bbox format guide (new tab)</a> for coordinate order, elevation, and boxes that cross the dateline.</p>
         </div>
       </section>
       <section class="below-grid scope-details" id="scope" aria-labelledby="scope-title">
@@ -85,7 +108,7 @@
         </div>
         <div class="scope-card">
           <h3>Supported coordinates</h3>
-          <p>Use WGS84 longitude and latitude, with optional elevation. All positions in a file must use the same number of dimensions. The checker handles geometry already split at the antimeridian.</p>
+          <p>Use WGS84 longitude and latitude with optional elevation. Positions within each geometry use the same number of dimensions. In a FeatureCollection without a root bbox, the checker can inspect 2D and 3D features separately. The checker handles geometry already split at the antimeridian.</p>
           <h3>When to keep the declared bounds</h3>
           <p>A broader box may intentionally cover an entire survey area. Keep it if downstream users rely on that coverage. Repair changes bbox metadata only. Coordinate conversion and polygon topology need separate checks.</p>
         </div>
