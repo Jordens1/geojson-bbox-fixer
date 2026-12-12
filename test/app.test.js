@@ -827,3 +827,22 @@ test('labels mixed dimensions and offers repair of declared boxes only', async (
   assert.equal(repair.action, 'repair');
   assert.equal(repair.addRoot, false);
 });
+
+test('a file without declared bounds shows the calculated root box for copying and clears it on edit', async (t) => {
+  const { el, edit, workers } = await openApp(t);
+  edit([12, 55]);
+  el('analyze-button').click();
+  const worker = workers[0];
+  worker.reply(analyzed(worker.messages.at(-1).id, [12, 55, 12, 55]));
+  const root = el('no-bbox-note');
+  assert.equal(root.hidden, false);
+  assert.equal(root.children[1].textContent, '[12, 55, 12, 55]');
+  assert.equal(root.children[2].children[0].attributes.get('aria-label'), 'Copy calculated bbox for $');
+  assert.equal(el('box-count').textContent, '0');
+  edit([5, 6]);
+  assert.deepEqual(root.children, []);
+  el('analyze-button').click();
+  const next = workers.at(-1);
+  next.reply(analyzed(next.messages.at(-1).id, null));
+  assert.equal(root.hidden, true);
+});

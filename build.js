@@ -36,10 +36,16 @@ const appFile = await writeAsset('app.js', app);
 
 const stylesFile = await writeAsset('styles.css', await readSource('styles.css'));
 const styleLink = `href="/assets/${stylesFile}"`;
-for (const page of ['index.html', 'geojson-bbox-format/index.html', '404.html']) {
+for (const page of ['index.html', 'geojson-bbox-format/index.html', 'bbox-map/index.html', '404.html']) {
   let html = replaceRequired(await readSource(page), 'href="/styles.css"', styleLink);
   if (page === 'index.html') {
     html = replaceRequired(html, 'src="./src/app.js"', `src="/assets/${appFile}"`);
+  } else if (page === 'bbox-map/index.html') {
+    for (const file of ['map.js', 'map.css', 'world.svg']) {
+      const path = 'bbox-map/' + file;
+      const asset = await writeAsset(file, await readSource(path));
+      html = replaceRequired(html, '"/' + path + '"', '"/assets/' + asset + '"');
+    }
   }
   const destination = join(output, page);
   await mkdir(dirname(destination), { recursive: true });

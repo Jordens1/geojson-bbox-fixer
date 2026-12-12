@@ -4,18 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>GeoJSON Bbox Checker &amp; Fixer | Boundsmith</title>
-  <meta name="description" content="Check GeoJSON bounding boxes against their coordinates. Compare declared and calculated bounds, copy a bbox, or download a repaired file in your browser.">
+  <title>GeoJSON Bbox Calculator &amp; Checker | Boundsmith</title>
+  <meta name="description" content="Calculate a bounding box from GeoJSON coordinates. Copy the bbox array, check nested bounds for mismatches, or download a fixed file. No upload required.">
   <link rel="canonical" href="https://bboxfixer.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Boundsmith">
-  <meta property="og:title" content="GeoJSON Bbox Checker &amp; Fixer">
-  <meta property="og:description" content="Compare bounding boxes with their coordinates and repair GeoJSON locally in your browser.">
+  <meta property="og:title" content="GeoJSON Bbox Calculator &amp; Checker">
+  <meta property="og:description" content="Calculate, compare and repair GeoJSON bounding boxes locally in your browser.">
   <meta property="og:url" content="https://bboxfixer.com/">
   <meta property="og:image" content="https://bboxfixer.com/bbox-example.png">
   <meta property="og:image:alt" content="A GeoJSON bounding box corrected from [0, 0, 1, 1] to [2, 2, 3, 3].">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Boundsmith","url":"https://bboxfixer.com/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GeoJSON Bbox Calculator & Checker","url":"https://bboxfixer.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Calculate a bounding box from GeoJSON coordinates, check declared bounds and repair mismatches in your browser."}</script>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="./src/app.js"></script>
@@ -24,12 +25,12 @@
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Bbox format guide (new tab)</a></nav>
+      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/bbox-map/" target="_blank" rel="noopener">Bbox map (new tab)</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Format guide (new tab)</a></nav>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <h1 id="page-title">GeoJSON bbox <span>checker &amp; fixer</span></h1>
-        <p>Check whether each bounding box in your GeoJSON matches its coordinates. Compare the declared and calculated bounds, copy a <code>bbox</code>, or download a repaired file.</p>
+        <h1 id="page-title">GeoJSON bbox <span>calculator &amp; checker</span></h1>
+        <p>Calculate a bounding box from GeoJSON coordinates and copy the <code>bbox</code> array. If your file already has bounds, compare them with the geometry and fix mismatches.</p>
         <div class="hero-points"><span>⌁ &nbsp;No upload</span><span>◫ &nbsp;Nested bbox checks</span><span>↗ &nbsp;Dateline aware</span></div>
       </section>
       <noscript><p class="notice">Enable JavaScript to inspect a file in your browser. You can also read the <a href="#example">worked example</a> below.</p></noscript>
@@ -41,16 +42,16 @@
           <label class="field-label" for="geojson-input">GeoJSON source <span id="source-name">Unsaved input</span></label>
           <textarea id="geojson-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a GeoJSON Feature, FeatureCollection, or Geometry here…"></textarea>
           <div class="input-footer"><button class="text-button" id="sample-button" type="button">Load an example ↗</button><button class="text-button" id="clear-button" type="button">Clear input</button><span id="input-size">0 B</span></div>
-          <button class="primary-button" id="analyze-button" type="button"><span>Inspect bbox values</span><span aria-hidden="true">→</span></button>
+          <button class="primary-button" id="analyze-button" type="button"><span>Calculate &amp; check bbox</span><span aria-hidden="true">→</span></button>
           <p class="input-note">Your coordinates stay in this browser tab. Only the file you choose is read.</p>
         </div>
         <div class="panel results-panel">
-          <div class="panel-heading"><div><span class="step-number">02</span><h2>Review the differences</h2></div><span class="panel-caption" id="result-caption">Awaiting input</span></div>
+          <div class="panel-heading"><div><span class="step-number">02</span><h2>Review the bounds</h2></div><span class="panel-caption" id="result-caption">Awaiting input</span></div>
           <div id="status" class="status" role="status">Paste GeoJSON or load the example to see how this works.</div>
           <div class="empty-state" id="empty-state" aria-hidden="true"><div class="empty-visual"><div class="empty-box empty-box-one"></div><div class="empty-box empty-box-two"></div><span>?</span></div><strong>A clearer boundary starts here.</strong><p>We’ll compare each declared box with a tight box calculated from its geometry.</p></div>
           <div id="result-content" hidden>
             <div class="metrics"><div><span>POSITIONS</span><strong id="position-count">—</strong></div><div><span>BOXES CHECKED</span><strong id="box-count">—</strong></div><div><span>DIFFERENCES</span><strong id="difference-count">—</strong></div></div>
-            <div id="no-bbox-note" class="notice" hidden>The original input has no declared bbox. You can add one to the root object using the calculated coordinate extent.</div>
+            <div id="no-bbox-note" class="result-row root-bounds" hidden></div>
             <div id="mixed-dimensions-note" class="notice" hidden>This collection contains both 2D and 3D geometries. Declared member boxes are checked individually. A root bbox is unavailable.</div>
             <div id="uncheckable-note" class="notice warning" hidden>One or more declared boxes could not be verified. Automatic repair is disabled to avoid a partial result.</div>
             <p class="comparison-note">A bbox that covers the data but is wider than its tight extent can still be valid GeoJSON. <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">About GeoJSON bbox ↗</a></p>
@@ -87,9 +88,10 @@
           <h2 id="example">How to fix a GeoJSON bbox mismatch</h2>
           <ol class="instructions">
             <li>Paste your GeoJSON, choose a file, or select <strong>Load an example</strong>.</li>
-            <li>Select <strong>Inspect bbox values</strong>. Each result identifies the feature, geometry, or collection that declares the box.</li>
+            <li>Select <strong>Calculate &amp; check bbox</strong>. A file without a bbox gets a calculated extent. For each existing box you’ll see the declared and calculated bounds.</li>
             <li>Review the differences. Copy an individual calculated bbox, or fix all mismatches together and download the repaired GeoJSON.</li>
           </ol>
+          <p>Already have four coordinates? Paste <code>[west, south, east, north]</code> into the <a href="/bbox-map/" target="_blank" rel="noopener">bbox map viewer (new tab)</a> to see the area and export its GeoJSON boundary.</p>
         </div>
         <div class="scope-card">
           <h3>Example from the checker</h3>

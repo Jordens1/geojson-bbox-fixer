@@ -101,6 +101,7 @@ function resetResult() {
   el('extent-preview').hidden = true;
   el('locate-preview-row').hidden = true;
   el('result-pagination').hidden = true;
+  el('no-bbox-note').replaceChildren();
   rows.replaceChildren();
   enableActions();
 }
@@ -213,6 +214,24 @@ function calculatedCopyHandler(row, button, feedback) {
   };
 }
 
+function addCopyActions(item, row, index) {
+  const actions = makeNode('div', 'row-actions');
+  const copy = makeNode('button', 'row-copy', 'Copy calculated bbox');
+  copy.type = 'button';
+  copy.setAttribute('aria-label', 'Copy calculated bbox for ' + row.path);
+  const feedback = makeNode('span', 'copy-feedback');
+  feedback.setAttribute('role', 'status');
+  copy.addEventListener('click', calculatedCopyHandler(row, copy, feedback));
+  actions.append(copy);
+  if (index !== undefined) {
+    const inspect = makeNode('button', 'row-inspect', 'View longitude extent ↗');
+    inspect.type = 'button';
+    inspect.addEventListener('click', () => showPreview(row, index));
+    actions.append(inspect);
+  }
+  item.append(actions, feedback);
+}
+
 function renderRow(row, index) {
   const item = makeNode('article', 'result-row ' + row.status);
   item.tabIndex = -1;
@@ -234,21 +253,7 @@ function renderRow(row, index) {
   item.append(comparison);
   const detail = explanation(row);
   if (detail) item.append(makeNode('p', 'result-explanation', detail));
-  if (row.computed) {
-    const actions = makeNode('div', 'row-actions');
-    const copy = makeNode('button', 'row-copy', 'Copy calculated bbox');
-    copy.type = 'button';
-    copy.setAttribute('aria-label', 'Copy calculated bbox for ' + row.path);
-    const feedback = makeNode('span', 'copy-feedback');
-    feedback.setAttribute('role', 'status');
-    copy.addEventListener('click', calculatedCopyHandler(row, copy, feedback));
-    actions.append(copy);
-    const inspect = makeNode('button', 'row-inspect', 'View longitude extent ↗');
-    inspect.type = 'button';
-    inspect.addEventListener('click', () => showPreview(row, index));
-    actions.append(inspect);
-    item.append(actions, feedback);
-  }
+  if (row.computed) addCopyActions(item, row, index);
   return item;
 }
 
@@ -312,14 +317,17 @@ function renderAnalysis(data) {
   el('position-count').textContent = data.positions.toLocaleString();
   el('box-count').textContent = rowCount.toLocaleString();
   el('difference-count').textContent = data.differences.toLocaleString();
-  el('no-bbox-note').hidden = !(rowCount === 0 && data.rootBox);
+  const rootResult = el('no-bbox-note');
+  rootResult.hidden = !(data.rootMissing && data.rootBox);
+  if (!rootResult.hidden) {
+    const order = data.rootBox.length === 6 ? 'W, S, MIN Z, E, N, MAX Z' : 'W, S, E, N';
+    rootResult.replaceChildren(makeNode('span', '', 'Calculated root bbox · ' + order), makeNode('code', '', formatBox(data.rootBox)));
+    addCopyActions(rootResult, { path: '$', computed: data.rootBox });
+  }
   el('mixed-dimensions-note').hidden = !mixedDimensions;
   el('uncheckable-note').hidden = data.uncheckable === 0;
   pagination = { rowCount, pageSize, pageCount: Math.ceil(rowCount / pageSize), page: 0 };
-  if (rowCount === 0) {
-    const emptyResult = data.rootBox ? 'No declared bbox found. You can add a root bbox below.' : 'No coordinate extent or declared bbox is available.';
-    rows.append(makeNode('p', 'no-rows', mixedDimensions ? 'No declared bbox was found.' : emptyResult));
-  } else renderResultPage(0, data.rows);
+  if (rowCount > 0) renderResultPage(0, data.rows);
   if (data.preview) showPreview(data.preview.row, data.preview.index);
   el('repair-button').hidden = !(data.differences > 0 && data.uncheckable === 0);
   el('repair-button').querySelector('span').textContent = 'Fix ' + data.differences + ' mismatched bbox ' + (data.differences === 1 ? 'value' : 'values');

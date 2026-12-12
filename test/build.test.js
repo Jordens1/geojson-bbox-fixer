@@ -8,7 +8,7 @@ import { basename, join } from 'node:path';
 
 const root = new URL('../', import.meta.url);
 const sources = [
-  'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'src', 'geojson-bbox-format',
+  'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'src', 'geojson-bbox-format', 'bbox-map',
   '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'bbox-example.png',
 ];
 
@@ -20,7 +20,7 @@ test('publishes coherent versioned assets and the canonical page set', async () 
     const read = (path) => readFile(join(fixture, 'dist', path), 'utf8');
 
     async function readAsset(path) {
-      assert.match(path, /^\/assets\/[a-z]+\.[0-9a-f]{12}\.(js|css)$/);
+      assert.match(path, /^\/assets\/[a-z]+\.[0-9a-f]{12}\.(js|css|svg)$/);
       const content = await read(path);
       const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
       assert.equal(basename(path).split('.')[1], hash);
@@ -28,14 +28,14 @@ test('publishes coherent versioned assets and the canonical page set', async () 
     }
 
     async function inspectBuild() {
-      const [home, guide, missing, sitemap, robots, headers] = await Promise.all(
-        ['index.html', 'geojson-bbox-format/index.html', '404.html', 'sitemap.xml', 'robots.txt', '_headers'].map(read),
+      const [home, guide, map, missing, sitemap, robots, headers] = await Promise.all(
+        ['index.html', 'geojson-bbox-format/index.html', 'bbox-map/index.html', '404.html', 'sitemap.xml', 'robots.txt', '_headers'].map(read),
       );
-      const canonical = [home, guide].map((html) => html.match(/rel="canonical" href="([^"]+)"/)?.[1]);
-      assert.deepEqual(canonical, ['https://bboxfixer.com/', 'https://bboxfixer.com/geojson-bbox-format/']);
+      const canonical = [home, guide, map].map((html) => html.match(/rel="canonical" href="([^"]+)"/)?.[1]);
+      assert.deepEqual(canonical, ['https://bboxfixer.com/', 'https://bboxfixer.com/geojson-bbox-format/', 'https://bboxfixer.com/bbox-map/']);
       assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (entry) => entry[1]), canonical);
       assert.match(robots, /^Sitemap: https:\/\/bboxfixer\.com\/sitemap\.xml$/m);
-      for (const html of [home, guide, missing]) assert.match(html, /<html lang="en">/);
+      for (const html of [home, guide, map, missing]) assert.match(html, /<html lang="en">/);
       assert.match(headers, /^\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable$/m);
       assert.match(headers, /^\/geojson-bbox-format\/\n  Cache-Control: no-cache$/m);
 
@@ -48,8 +48,22 @@ test('publishes coherent versioned assets and the canonical page set', async () 
       }
       assert.match(guide, /<a href="\/#workflow">Open checker<\/a>/);
 
+      for (const page of [home, guide]) assert.ok(page.includes('href="/bbox-map/'));
+      for (const page of [home, guide, map]) {
+        assert.equal([...page.matchAll(/<h1[ >]/g)].length, 1);
+        assert.doesNotMatch(page, /noindex/i);
+        const apps = page.match(/"@type":"WebApplication"/g) ?? [];
+        assert.equal(apps.length, page === guide ? 0 : 1);
+        for (const [, json] of page.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)) {
+          assert.equal(JSON.parse(json).url, page.match(/rel="canonical" href="([^"]+)"/)[1]);
+        }
+      }
+      const mapAssets = [...map.matchAll(/(?:href|src)="(\/assets\/(?:map|world)\.[^"]+)"/g)];
+      assert.equal(mapAssets.length, 3);
+      for (const [, url] of mapAssets) await readAsset(url);
+
       const styles = home.match(/rel="stylesheet" href="([^"]+)"/)[1];
-      for (const html of [guide, missing]) assert.ok(html.includes(`href="${styles}"`));
+      for (const html of [guide, map, missing]) assert.ok(html.includes(`href="${styles}"`));
       await readAsset(styles);
 
       const app = home.match(/<script type="module" src="([^"]+)"/)[1];

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GeoJSON Bbox Format and Coordinate Order | Boundsmith</title>
-  <meta name="description" content="Read a GeoJSON bbox in west, south, east, north order. Worked examples show how to calculate 2D bounds, include elevation, and handle the antimeridian.">
+  <title>GeoJSON Bbox Format &amp; Coordinate Order | JSON Examples</title>
+  <meta name="description" content="GeoJSON bbox coordinates follow [west, south, east, north]. See a JSON example on a map, calculate bounds from points, and handle elevation or the date line.">
   <link rel="canonical" href="https://bboxfixer.com/geojson-bbox-format/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Boundsmith">
@@ -21,11 +21,22 @@
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="/#workflow">Open checker</a></nav>
+      <nav aria-label="Main navigation"><a href="/bbox-map/">Bbox map</a><a href="/#workflow">Open checker</a></nav>
     </header>
     <main class="guide">
       <h1>GeoJSON bbox format and coordinate order</h1>
       <p>A two-dimensional GeoJSON bounding box uses <code>[west, south, east, north]</code>. The first two numbers locate the southwest corner and the last two locate the northeast corner. Each pair puts longitude before latitude.</p>
+      <section class="coordinate-example" aria-label="2D bbox coordinates for San Francisco">
+        <code>{"bbox":[-122.50,37.70,-122.35,37.82]}</code>
+        <dl>
+          <div><dt>1 · West</dt><dd>−122.50°</dd></div>
+          <div><dt>2 · South</dt><dd>37.70°</dd></div>
+          <div><dt>3 · East</dt><dd>−122.35°</dd></div>
+          <div><dt>4 · North</dt><dd>37.82°</dd></div>
+        </dl>
+        <a href="/bbox-map/#bbox=-122.50,37.70,-122.35,37.82">View this San Francisco bbox on the map →</a>
+      </section>
+      <p>In GeoJSON, <code>coordinates</code> holds the positions that define a geometry. The optional <code>bbox</code> is a flat array describing its extent. A point at <code>[12, 55]</code> has a tight bbox of <code>[12, 55, 12, 55]</code>.</p>
       <h2>Calculate a bbox from coordinates</h2>
       <p>Consider three points near San Francisco. Pick the westernmost and easternmost longitudes, then the southernmost and northernmost latitudes. The four bounds can come from different points.</p>
       <pre><code>{
@@ -38,10 +49,12 @@
   "bbox": [-122.50, 37.70, -122.35, 37.82]
 }</code></pre>
       <p>The first point supplies the west edge (−122.50°), the second the south edge (37.70°), and the third both the east and north edges. A collection’s bbox must enclose the coordinates of all its children.</p>
+      <p>To try it yourself, remove the <code>bbox</code> member and the comma before it. Paste the remaining object into the <a href="/#workflow">GeoJSON bbox calculator</a>. The result should match the four bounds above.</p>
       <h2>Where elevation goes in a 3D bbox</h2>
       <p>For positions with elevation, each corner has three values. Write <code>[west, south, lowest, east, north, highest]</code>. For the points <code>[10, 42, 85]</code> and <code>[11, 41, 120]</code>, the bbox is <code>[10, 41, 85, 11, 42, 120]</code>. The third and sixth values are elevations in metres.</p>
       <h2>When the east longitude is smaller than the west</h2>
       <p>Points at <code>[179, 10]</code> and <code>[-179, 12]</code> sit two degrees of longitude apart across the antimeridian. Their tight bbox is <code>[179, 10, -179, 12]</code>. Sorting the longitudes numerically would describe the other 358 degrees.</p>
+      <p>For a larger example, <a href="/bbox-map/#bbox=177,-20,-178,-16">view the five-degree Fiji bbox</a>. Its longitude range runs three degrees from 177°E to the date line and another two degrees to 178°W.</p>
       <p>This example uses separate points. If a line or polygon crosses the dateline, RFC 7946 recommends cutting it there. A bbox change alone cannot split the geometry. See <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.9">RFC 7946 on antimeridian cutting</a> and <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5.2">antimeridian bounding boxes</a>.</p>
 
       <h2>When a bbox reaches a pole</h2>

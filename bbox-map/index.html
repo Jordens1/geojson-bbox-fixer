@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBox Map Viewer &amp; BBox to GeoJSON Converter | Boundsmith</title>
+  <meta name="description" content="Paste bbox coordinates or JSON to see a bounding box on a map. Copy or download a GeoJSON Polygon, with automatic splitting at the antimeridian.">
+  <link rel="canonical" href="https://bboxfixer.com/bbox-map/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Boundsmith">
+  <meta property="og:title" content="BBox Map Viewer &amp; BBox to GeoJSON Converter">
+  <meta property="og:description" content="Map west, south, east and north coordinates, then save the rectangle as GeoJSON. Your input stays in your browser.">
+  <meta property="og:url" content="https://bboxfixer.com/bbox-map/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BBox Map Viewer & BBox to GeoJSON Converter","url":"https://bboxfixer.com/bbox-map/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Preview a 2D bounding box on a map and convert it to a GeoJSON Polygon or MultiPolygon in your browser."}</script>
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/bbox-map/map.css">
+  <script type="module" src="/bbox-map/map.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
+      <nav aria-label="Main navigation"><a href="/#workflow">GeoJSON checker</a><a href="/geojson-bbox-format/">Bbox format guide</a></nav>
+    </header>
+    <main>
+      <div class="hero">
+        <h1>BBox <span>map viewer</span></h1>
+        <p>Paste a bounding box to see where it lands and convert it to a GeoJSON polygon. Your coordinates stay in this browser tab.</p>
+      </div>
+      <noscript><p class="notice">Enable JavaScript to preview a box and download GeoJSON. See the coordinate examples below for the input format.</p></noscript>
+      <section class="map-tool panel" aria-label="Bbox to GeoJSON converter">
+        <div class="coordinates">
+          <label for="bbox">BBox coordinates</label>
+          <p id="input-help">West, south, east, north in decimal degrees. Paste four comma-separated values, an array or JSON with a top-level <code>bbox</code>.</p>
+          <textarea id="bbox" rows="3" aria-describedby="input-help error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="[-10, 35, 30, 60]">[-10, 35, 30, 60]</textarea>
+          <p class="status error file-status" id="error" role="alert"></p>
+          <div class="examples" role="group" aria-label="Example bounding boxes">
+            <span>Try</span>
+            <button type="button" class="row-copy" data-box="[-10, 35, 30, 60]">Europe</button>
+            <button type="button" class="row-copy" data-box="[128, 30, 146, 46]">Japan</button>
+            <button type="button" class="row-copy" data-box="[177, -20, -178, -16]">Fiji · 180°</button>
+          </div>
+          <dl class="bounds">
+            <div><dt>West</dt><dd id="west">−10°</dd></div>
+            <div><dt>South</dt><dd id="south">35°</dd></div>
+            <div><dt>East</dt><dd id="east">30°</dd></div>
+            <div><dt>North</dt><dd id="north">60°</dd></div>
+          </dl>
+        </div>
+        <div class="preview">
+          <div class="map-toolbar">
+            <h2>Map preview</h2>
+            <div class="zoom" role="group" aria-label="Map view">
+              <button type="button" id="fit" aria-pressed="true">Fit box</button>
+              <button type="button" id="world" aria-pressed="false">World</button>
+            </div>
+          </div>
+          <svg id="map" viewBox="-180 -90 360 180" role="img" aria-label="World map">
+            <image id="land" href="/bbox-map/world.svg" x="-180" y="-90" width="360" height="180"/>
+            <use href="#land" x="-360"/>
+            <use href="#land" x="360"/>
+            <g id="grid"></g>
+            <g id="selection">
+              <rect id="box" vector-effect="non-scaling-stroke"/>
+              <circle id="marker" vector-effect="non-scaling-stroke"/>
+            </g>
+            <use href="#selection" x="-360"/>
+            <use href="#selection" x="360"/>
+          </svg>
+          <p class="credit"><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a> · Simplified coastlines for regional context. Small boxes use a center dot.</p>
+        </div>
+        <div class="export">
+          <div class="export-bar">
+            <h2 id="result" aria-live="polite">GeoJSON Polygon</h2>
+            <div class="buttons">
+              <button type="button" class="secondary-button" id="copy-bbox">Copy bbox</button>
+              <button type="button" class="secondary-button" id="copy-geojson">Copy GeoJSON</button>
+              <button type="button" class="primary-button" id="download">Download .geojson <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
+          <p id="feedback" role="status"></p>
+          <code id="geojson"></code>
+        </div>
+      </section>
+      <section class="guide" aria-label="How to map a bounding box">
+        <h2>Which bbox coordinate comes first?</h2>
+        <p>Use <code>[west, south, east, north]</code> in WGS 84. Each corner starts with longitude. For example, <code>[-10, 35, 30, 60]</code> runs from 10° W, 35° N to 30° E, 60° N. The map uses a simple longitude–latitude grid, so the area near the poles looks stretched.</p>
+        <p>You can also paste <code>{"bbox":[128,30,146,46]}</code>. Only the outer <code>bbox</code> supplies the rectangle. To calculate one from geometry coordinates or check a declared box, use the <a href="/#workflow">GeoJSON bbox checker</a>. For a six-number array, see the <a href="/geojson-bbox-format/">3D bbox format and elevation order</a>.</p>
+        <h2>How does a bbox become a GeoJSON polygon?</h2>
+        <p>The boundary runs from southwest to southeast, northeast and northwest, then returns to its starting point to close the ring. The exported geometry includes the bbox and this ring. Values use JavaScript number precision. A point or line has no rectangular area, so only its bbox can be copied.</p>
+        <h2>Why does the Fiji example produce two parts?</h2>
+        <p>In <code>[177, -20, -178, -16]</code>, the eastern edge lies across the antimeridian. The box spans 5° of longitude. Select <strong>World</strong> to see both edges of the map, or <strong>Fit box</strong> to see the continuous region. The exported <code>MultiPolygon</code> has one ring on each side of 180°, following <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.9">RFC 7946 on antimeridian cutting</a>.</p>
+      </section>
+    </main>
+    <footer><span>boundsmith. · A local-first utility</span><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5">GeoJSON bounding box specification</a></footer>
+  </div>
+</body>
+</html>
