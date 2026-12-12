@@ -194,3 +194,54 @@ footer a { text-decoration: none; }
   footer { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.row-map, .bounds-views button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #b7d6c6;
+  border-radius: 8px;
+  color: #10694e;
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+.row-actions .row-copy, .row-actions .row-inspect { min-height: 44px; font-size: 12px; }
+.row-map:hover, .bounds-views button[aria-pressed="false"]:hover { background: #e6f5eb; }
+#bounds-dialog {
+  width: min(780px, calc(100vw - 24px));
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: clamp(16px, 3vw, 28px);
+  color: #173038;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 25px 64px #031b2040;
+}
+#bounds-dialog::backdrop { background: #0a292ccc; }
+html:has(#bounds-dialog[open]) { overflow: hidden; }
+.bounds-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.bounds-head h2 { font-size: clamp(20px, 4vw, 26px); letter-spacing: -.045em; margin: 0 0 4px; }
+.bounds-head code { color: #49665b; overflow-wrap: anywhere; }
+.bounds-views { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
+.bounds-views [aria-pressed="true"] { color: white; background: #143d34; border-color: #143d34; }
+#bounds-map { display: block; width: 100%; aspect-ratio: 2; border-radius: 10px; background: #e5f1f4; }
+#preview-grid line { stroke: #406957; stroke-opacity: .24; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+#preview-grid .dateline { stroke-opacity: .8; stroke-dasharray: 4 4; }
+#preview-grid text { fill: #3f5f54; }
+#preview-calculated rect { stroke: #00563f; stroke-width: 2; fill: #0ca974; fill-opacity: .24; }
+#preview-declared rect { stroke: #974608; stroke-width: 2; stroke-dasharray: 6 3; fill: #ea9233; fill-opacity: .1; }
+#preview-calculated circle { fill: #00563f; }
+#preview-declared circle { fill: #974608; }
+#bounds-legend { margin: 18px 0 12px; }
+#bounds-legend div { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: 14px; }
+#bounds-legend dt { font-weight: 700; min-width: 112px; }
+#bounds-legend dt::before { display: inline-block; content: ""; width: 22px; border-top: 3px solid #00563f; vertical-align: middle; margin-right: 8px; }
+#bounds-key dt::before { border-top: 3px dashed #974608; }
+#bounds-legend dd { margin: 0; overflow-wrap: anywhere; user-select: all; }
+#bounds-dialog p { color: #466052; font-size: 13px; line-height: 1.6; }
+#bounds-notes:empty { display: none; }
+@media (max-width: 460px) {
+  .bounds-views { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .bounds-views button { font-size: 12px; padding-inline: 7px; }
+  #bounds-dialog .secondary-button { padding: 6px 10px; min-height: 44px; }
+}

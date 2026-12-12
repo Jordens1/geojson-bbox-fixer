@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BBox Map Viewer &amp; BBox to GeoJSON Converter | Boundsmith</title>
-  <meta name="description" content="Paste bbox coordinates or JSON to see a bounding box on a map. Copy or download a GeoJSON Polygon, with automatic splitting at the antimeridian.">
+  <title>BBox Map – Draw a Bounding Box &amp; Get GeoJSON | Boundsmith</title>
+  <meta name="description" content="Draw a bounding box on a map or paste bbox coordinates. Adjust the edges, copy the bbox array or download a GeoJSON Polygon. No upload required.">
   <link rel="canonical" href="https://bboxfixer.com/bbox-map/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Boundsmith">
-  <meta property="og:title" content="BBox Map Viewer &amp; BBox to GeoJSON Converter">
-  <meta property="og:description" content="Map west, south, east and north coordinates, then save the rectangle as GeoJSON. Your input stays in your browser.">
+  <meta property="og:title" content="BBox Map – Draw a Bounding Box &amp; Get GeoJSON">
+  <meta property="og:description" content="Draw a rectangle, refine the four coordinates and export GeoJSON. Your input stays in your browser.">
   <meta property="og:url" content="https://bboxfixer.com/bbox-map/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BBox Map Viewer & BBox to GeoJSON Converter","url":"https://bboxfixer.com/bbox-map/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Preview a 2D bounding box on a map and convert it to a GeoJSON Polygon or MultiPolygon in your browser."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BBox Map Viewer","url":"https://bboxfixer.com/bbox-map/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Draw or edit a 2D bounding box on a map and convert it to a GeoJSON Polygon or MultiPolygon in your browser."}</script>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/bbox-map/map.css">
@@ -26,14 +26,14 @@
     <main>
       <div class="hero">
         <h1>BBox <span>map viewer</span></h1>
-        <p>Paste a bounding box to see where it lands and convert it to a GeoJSON polygon. Your coordinates stay in this browser tab.</p>
+        <p>Draw a bounding box or paste coordinates. Copy its four edges or download a GeoJSON polygon. Your coordinates stay in this browser tab.</p>
       </div>
       <noscript><p class="notice">Enable JavaScript to preview a box and download GeoJSON. See the coordinate examples below for the input format.</p></noscript>
       <section class="map-tool panel" aria-label="Bbox to GeoJSON converter">
         <div class="coordinates">
           <label for="bbox">BBox coordinates</label>
-          <p id="input-help">West, south, east, north in decimal degrees. Paste four comma-separated values, an array or JSON with a top-level <code>bbox</code>.</p>
-          <textarea id="bbox" rows="3" aria-describedby="input-help error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="[-10, 35, 30, 60]">[-10, 35, 30, 60]</textarea>
+          <p id="input-help">Paste four comma-separated values, an array or JSON with a top-level <code>bbox</code>. Adjust each edge in decimal degrees.</p>
+          <textarea id="bbox" rows="2" aria-describedby="input-help error" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="[-10, 35, 30, 60]">[-10, 35, 30, 60]</textarea>
           <p class="status error file-status" id="error" role="alert"></p>
           <div class="examples" role="group" aria-label="Example bounding boxes">
             <span>Try</span>
@@ -41,16 +41,20 @@
             <button type="button" class="row-copy" data-box="[128, 30, 146, 46]">Japan</button>
             <button type="button" class="row-copy" data-box="[177, -20, -178, -16]">Fiji · 180°</button>
           </div>
-          <dl class="bounds">
-            <div><dt>West</dt><dd id="west">−10°</dd></div>
-            <div><dt>South</dt><dd id="south">35°</dd></div>
-            <div><dt>East</dt><dd id="east">30°</dd></div>
-            <div><dt>North</dt><dd id="north">60°</dd></div>
-          </dl>
+          <div class="bounds" role="group" aria-label="Edit bbox edges in decimal degrees">
+            <label>West (°)<input id="west" type="number" required min="-180" max="180" step="any" aria-describedby="error"></label>
+            <label>South (°)<input id="south" type="number" required min="-90" max="90" step="any" aria-describedby="error"></label>
+            <label>East (°)<input id="east" type="number" required min="-180" max="180" step="any" aria-describedby="error"></label>
+            <label>North (°)<input id="north" type="number" required min="-90" max="90" step="any" aria-describedby="error"></label>
+          </div>
+          <button id="swap" type="button" class="row-inspect">Swap west and east</button>
         </div>
-        <div class="preview">
+        <section class="preview" aria-label="Map preview">
           <div class="map-toolbar">
-            <h2>Map preview</h2>
+            <div class="draw-actions">
+              <button type="button" id="draw" aria-controls="map" aria-describedby="draw-hint" aria-pressed="false">Draw box</button>
+              <button type="button" class="row-inspect" id="undo" hidden>Undo</button>
+            </div>
             <div class="zoom" role="group" aria-label="Map view">
               <button type="button" id="fit" aria-pressed="true">Fit box</button>
               <button type="button" id="world" aria-pressed="false">World</button>
@@ -67,9 +71,12 @@
             </g>
             <use href="#selection" x="-360"/>
             <use href="#selection" x="360"/>
+            <rect id="draft" vector-effect="non-scaling-stroke"/>
+            <circle id="corner" vector-effect="non-scaling-stroke"/>
           </svg>
+          <p id="draw-hint" role="status">Choose Draw box to drag a rectangle or tap two opposite corners.</p>
           <p class="credit"><a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a> · Simplified coastlines for regional context. Small boxes use a center dot.</p>
-        </div>
+        </section>
         <div class="export">
           <div class="export-bar">
             <h2 id="result" aria-live="polite">GeoJSON Polygon</h2>
@@ -84,6 +91,9 @@
         </div>
       </section>
       <section class="guide" aria-label="How to map a bounding box">
+        <h2>How do I get bbox coordinates from a map?</h2>
+        <p>Select <strong>World</strong> to find your region, then <strong>Draw box</strong>. Drag across the area or tap two opposite corners. Use <strong>Fit box</strong> to draw again at a closer scale. You can also type the four edges directly. Drawn coordinates round to six decimal places, but the simplified coastline only shows approximate locations.</p>
+        <p>To select an area across the dateline in World view, draw between its two longitudes, then select <strong>Swap west and east</strong>. This selects the other side of the globe between the same latitudes.</p>
         <h2>Which bbox coordinate comes first?</h2>
         <p>Use <code>[west, south, east, north]</code> in WGS 84. Each corner starts with longitude. For example, <code>[-10, 35, 30, 60]</code> runs from 10° W, 35° N to 30° E, 60° N. The map uses a simple longitude–latitude grid, so the area near the poles looks stretched.</p>
         <p>You can also paste <code>{"bbox":[128,30,146,46]}</code>. Only the outer <code>bbox</code> supplies the rectangle. To calculate one from geometry coordinates or check a declared box, use the <a href="/#workflow">GeoJSON bbox checker</a>. For a six-number array, see the <a href="/geojson-bbox-format/">3D bbox format and elevation order</a>.</p>

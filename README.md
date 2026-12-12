@@ -30,7 +30,9 @@ Open http://127.0.0.1:8788/. Run npm test for the engine and build regression su
 
 ## Map and calculated bounds
 
-For an input without a root bbox the checker displays the calculated root array whenever one is available. Copy it without modifying the file. The separate map accepts a four-number WGS84 bbox, a comma list or JSON with a top-level bbox. A box crossing the antimeridian exports split geometry. Points and lines have no polygon export. The map uses local [Natural Earth public domain land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) at 1:110m for regional context. Only built-in examples link coordinates in a URL fragment. The viewer never writes user input to a URL.
+For an input without a root bbox the checker displays the calculated root array whenever one is available. Copy it without modifying the file. Select **View on map** on the calculated root or any verifiable result. The in-page dialog opens with both extents in view when they differ, supports switching to either extent or the world, and can export the calculated 2D boundary. A 3D input keeps its original six-number copy action. Only its horizontal footprint appears in the dialog. Coordinates remain in memory, outside the URL and browser storage.
+
+The separate map accepts a four-number WGS84 bbox, a comma list or JSON with a top-level bbox. Use **Draw box** to drag or tap two corners. Drawn edges round to six decimal places. Edit the west, south, east and north values, swap longitudes, or undo the last drawing or edge adjustment. A box crossing the antimeridian exports split geometry. Points and lines have no polygon export. The map uses local [Natural Earth public domain land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) at 1:110m for regional context. Only built-in examples link coordinates in a URL fragment. The viewer never writes user input to a URL.
 
 ## Search indexing
 

@@ -30,7 +30,7 @@
     <main>
       <section class="hero" aria-labelledby="page-title">
         <h1 id="page-title">GeoJSON bbox <span>calculator &amp; checker</span></h1>
-        <p>Calculate a bounding box from GeoJSON coordinates and copy the <code>bbox</code> array. If your file already has bounds, compare them with the geometry and fix mismatches.</p>
+        <p>Calculate a bounding box from GeoJSON coordinates and copy the <code>bbox</code> array. Compare declared and calculated bounds on a map, then fix mismatches.</p>
         <div class="hero-points"><span>⌁ &nbsp;No upload</span><span>◫ &nbsp;Nested bbox checks</span><span>↗ &nbsp;Dateline aware</span></div>
       </section>
       <noscript><p class="notice">Enable JavaScript to inspect a file in your browser. You can also read the <a href="#example">worked example</a> below.</p></noscript>
@@ -116,6 +116,37 @@
         </div>
       </section>
     </main>
+    <dialog id="bounds-dialog" aria-labelledby="bounds-title">
+      <div class="bounds-head">
+        <div><h2 id="bounds-title">Bounding box preview</h2><code id="bounds-path"></code></div>
+        <button type="button" id="bounds-close" class="secondary-button" autofocus>Close</button>
+      </div>
+      <div class="bounds-views" role="group" aria-label="Map view">
+        <button type="button" data-view="both">Fit both</button>
+        <button type="button" data-view="calculated">Calculated</button>
+        <button type="button" data-view="declared">Declared</button>
+        <button type="button" data-view="world">World</button>
+      </div>
+      <svg id="bounds-map" role="img" aria-label="Calculated and available declared bounds" aria-describedby="bounds-legend">
+        <image id="preview-land" data-src="/bbox-map/world.svg" x="-180" y="-90" width="360" height="180"/>
+        <use href="#preview-land" x="-360"/>
+        <use href="#preview-land" x="360"/>
+        <g id="preview-grid"></g>
+        <g id="preview-shapes">
+          <g id="preview-calculated"><rect vector-effect="non-scaling-stroke"/><circle/></g>
+          <g id="preview-declared"><rect vector-effect="non-scaling-stroke"/><circle/></g>
+        </g>
+        <use href="#preview-shapes" x="-360"/>
+        <use href="#preview-shapes" x="360"/>
+      </svg>
+      <dl id="bounds-legend">
+        <div><dt>Calculated</dt><dd><code id="bounds-calculated"></code></dd></div>
+        <div id="bounds-key"><dt>Declared</dt><dd><code id="bounds-declared"></code></dd></div>
+      </dl>
+      <p id="bounds-notes"></p>
+      <p>Small areas appear as dots. Use World to locate distant boxes. Coastlines by <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
+      <button id="bounds-download" class="secondary-button" type="button">Download 2D bounds as GeoJSON</button>
+    </dialog>
     <footer><span>boundsmith. · A local-first utility</span><span>Based on <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 §5</a> · No account, no upload</span></footer>
   </div>
 </body>

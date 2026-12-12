@@ -80,6 +80,7 @@ function canFollowActionFocus(pending) {
 
 function resetResult() {
   takeActionFocus();
+  if (el('bounds-dialog').open) el('bounds-dialog').close();
   analysisId = null;
   output = '';
   latestOutputCopy = null;
@@ -222,7 +223,20 @@ function addCopyActions(item, row, index) {
   const feedback = makeNode('span', 'copy-feedback');
   feedback.setAttribute('role', 'status');
   copy.addEventListener('click', calculatedCopyHandler(row, copy, feedback));
-  actions.append(copy);
+  const mapButton = makeNode('button', 'row-map', 'View on map');
+  mapButton.type = 'button';
+  mapButton.setAttribute('aria-label', 'View calculated bbox on map for ' + row.path);
+  mapButton.setAttribute('aria-haspopup', 'dialog');
+  mapButton.addEventListener('click', async () => {
+    const current = analysisId;
+    try {
+      const { showMap } = await import('./preview.js');
+      if (analysisId === current && mapButton.isConnected && !el('bounds-dialog').open) showMap(row);
+    } catch {
+      feedback.textContent = 'Map unavailable. Copy the calculated bbox to use it in the map viewer.';
+    }
+  });
+  actions.append(copy, mapButton);
   if (index !== undefined) {
     const inspect = makeNode('button', 'row-inspect', 'View longitude extent ↗');
     inspect.type = 'button';

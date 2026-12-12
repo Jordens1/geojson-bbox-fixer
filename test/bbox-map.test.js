@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBbox, bboxGeometry, mapViewport } from '../bbox-map/map.js';
+import { parseBbox, bboxGeometry, mapViewport, drawnBbox } from '../bbox-map/map.js';
 import { analyzeText } from '../src/engine.js';
 
 test('accepts a comma list, JSON array or top-level bbox in longitude, latitude order', () => {
@@ -69,4 +69,31 @@ test('fits both sides of the dateline and keeps polar views on the map', () => {
   assert.equal(mapViewport([10, 89, 11, 90], false).y, -90);
   const south = mapViewport([10, -90, 11, -89], false);
   assert.equal(south.y + south.width / 2, 90);
+});
+
+test('drawing works in either direction and preserves wide selections in World view', () => {
+  assert.deepEqual(drawnBbox([-170, 62], [160, -30]), [-170, -30, 160, 62]);
+  assert.deepEqual(drawnBbox([160, -30], [-170, 62]), [-170, -30, 160, 62]);
+  assert.deepEqual(drawnBbox([1.23456789, -0.0000001], [-0.0000001, 3]), [0, 0, 1.234568, 3]);
+});
+
+test('drawing across a fitted dateline converts the repeated map to canonical longitudes', () => {
+  for (const [a, b] of [[177, 182], [182, 177], [-183, -178]]) {
+    const box = drawnBbox([a, -20], [b, -16]);
+    assert.deepEqual(box, [177, -20, -178, -16]);
+    assert.equal(bboxGeometry(box).type, 'MultiPolygon');
+    assert.equal(analyzeText(JSON.stringify(bboxGeometry(box))).rows[0].status, 'match');
+  }
+  assert.deepEqual(drawnBbox([180, 5], [190, 10]), [-180, 5, -170, 10]);
+  assert.deepEqual(drawnBbox([-180, 5], [-190, 10]), [170, 5, 180, 10]);
+  assert.deepEqual(drawnBbox([182, 5], [190, 10]), [-178, 5, -170, 10]);
+});
+
+test('a full width selection covers the globe, a point at the dateline has no area', () => {
+  assert.deepEqual(drawnBbox([-180, -90], [180, 90]), [-180, -90, 180, 90]);
+  assert.deepEqual(drawnBbox([45, 0], [405, 30]), [-180, 0, 180, 30]);
+  for (const x of [-180, 180]) {
+    assert.deepEqual(drawnBbox([x, 5], [x, 5]), [x, 5, x, 5]);
+    assert.equal(bboxGeometry(drawnBbox([x, 5], [x, 20])), null);
+  }
 });

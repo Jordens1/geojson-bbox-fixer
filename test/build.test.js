@@ -71,6 +71,10 @@ test('publishes coherent versioned assets and the canonical page set', async () 
       const appUrl = new URL(app, canonical[0]);
       const worker = new URL(appScript.match(/new URL\('([^']+)'/)[1], appUrl).pathname;
       const engine = new URL(appScript.match(/from '([^']+)'/)[1], appUrl).pathname;
+      const preview = new URL(appScript.match(/import\('([^']+)'\)/)[1], appUrl).pathname;
+      const previewScript = await readAsset(preview);
+      assert.ok(previewScript.includes("from './" + basename(mapAssets.find(([, url]) => url.endsWith('.js'))[1]) + "'"));
+      assert.ok(home.includes('data-src="' + mapAssets.find(([, url]) => url.endsWith('.svg'))[1] + '"'));
       const workerScript = await readAsset(worker);
       assert.ok(workerScript.includes(`from './${basename(engine)}'`));
       await readAsset(engine);
