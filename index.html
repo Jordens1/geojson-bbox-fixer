@@ -13,7 +13,7 @@
   <meta property="og:description" content="Calculate, compare and repair GeoJSON bounding boxes locally in your browser.">
   <meta property="og:url" content="https://bboxfixer.com/">
   <meta property="og:image" content="https://bboxfixer.com/bbox-example.png">
-  <meta property="og:image:alt" content="A GeoJSON bounding box corrected from [0, 0, 1, 1] to [2, 2, 3, 3].">
+  <meta property="og:image:alt" content="Boundsmith and the bounding box of Iceland’s main island.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Boundsmith","url":"https://bboxfixer.com/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GeoJSON Bbox Calculator & Checker","url":"https://bboxfixer.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Calculate and check bounding boxes for one or more GeoJSON files, export a CSV and download repaired copies in your browser."}</script>
@@ -25,31 +25,31 @@
 <body>
   <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/bbox-map/" target="_blank" rel="noopener">Map &amp; converter (new tab)</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Format guide (new tab)</a></nav>
+      <a class="brand" href="/" aria-label="Boundsmith home"><img src="/favicon.svg" alt="" width="30" height="30">Boundsmith</a>
+      <nav aria-label="Main navigation"><a href="/#workflow" aria-current="page">Checker</a><a href="/bbox-map/" target="_blank" rel="noopener" aria-label="Map &amp; converter (new tab)">Map &amp; converter</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener" aria-label="Format guide (new tab)">Format guide</a></nav>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <h1 id="page-title">GeoJSON bbox <span>calculator &amp; checker</span></h1>
-        <p>Calculate bounds from GeoJSON coordinates, compare them on a map and fix mismatches. Check one file or export a CSV for up to 50 files.</p>
-        <div class="hero-points"><span>⌁ &nbsp;No upload</span><span>◫ &nbsp;Nested bbox checks</span><span>↗ &nbsp;Dateline aware</span></div>
+        <h1 id="page-title">GeoJSON bbox calculator</h1>
+        <p>Compare bounding boxes with your coordinates, preview them on a map and fix mismatches.</p>
       </section>
       <noscript><p class="notice">Enable JavaScript to inspect a file in your browser. You can also read the <a href="#example">worked example</a> below.</p></noscript>
       <nav class="work-modes" id="workflow" aria-label="Processing mode">
-        <a href="#workflow" id="single-mode" aria-current="true">Single file</a>
-        <a href="#batch" id="batch-mode">Batch files</a>
+        <a href="#workflow" id="single-mode" aria-current="true"><svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/></svg>Single file</a>
+        <a href="#batch" id="batch-mode"><svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Batch files</a>
+        <span class="local-note"><svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Files stay in your browser</span>
       </nav>
       <section id="batch" class="panel" aria-labelledby="batch-title" hidden>
         <div class="batch-intro">
           <div><h2 id="batch-title">Batch GeoJSON checker</h2>
             <p>Check up to 50 files locally. Export their bounds or download verified copies.</p></div>
-          <button class="row-inspect" id="batch-examples" type="button" hidden>Try 3 examples ↗</button>
+          <button class="row-inspect" id="batch-examples" type="button" hidden>Try 3 examples</button>
         </div>
         <div id="batch-loading" role="status">Loading the batch checker…</div>
         <div id="batch-controls" hidden>
           <div class="batch-setup">
             <label class="file-target" id="batch-drop" for="batch-picker">
-              <span class="upload-icon" aria-hidden="true">↥</span>
+              <svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 14v7h18v-7"/></svg>
               <strong>Drop files or click to add</strong>
               <span>.geojson / .json · 5 MiB each · 50 MiB total</span>
               <input id="batch-picker" type="file" multiple accept=".geojson,.json,application/geo+json,application/json">
@@ -89,19 +89,24 @@
       <div id="single-workspace">
       <section class="workspace" aria-label="GeoJSON checker workspace">
         <div class="panel input-panel">
-          <div class="panel-heading"><div><span class="step-number">01</span><h2>Bring your GeoJSON</h2></div><span class="panel-caption">.geojson / .json · up to 5 MiB</span></div>
-          <div class="input-options"><label class="file-target" id="drop-zone" for="file-input"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop GeoJSON files here</strong><span>or click to choose · multiple files open in batch mode</span><input id="file-input" type="file" multiple accept=".geojson,.json,application/geo+json,application/json" aria-describedby="file-status source-name"></label><div class="input-or"><span>OR PASTE BELOW</span></div></div>
+          <div class="panel-heading"><h2>GeoJSON input</h2><span class="panel-caption">.geojson / .json · 5 MiB per file</span></div>
+          <label class="file-target" id="drop-zone" for="file-input">
+            <svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 14v7h18v-7"/></svg><span><strong>Choose files</strong> or drop them here</span>
+            <input id="file-input" type="file" multiple accept=".geojson,.json,application/geo+json,application/json" aria-describedby="file-status source-name">
+          </label>
           <div id="file-status" class="status error file-status" role="status"></div>
-          <label class="field-label" for="geojson-input">GeoJSON source <span id="source-name">Unsaved input</span></label>
-          <textarea id="geojson-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a GeoJSON Feature, FeatureCollection, or Geometry here…"></textarea>
-          <div class="input-footer"><button class="text-button" id="sample-button" type="button">Load an example ↗</button><button class="text-button" id="clear-button" type="button">Clear input</button><span id="input-size">0 B</span></div>
-          <button class="primary-button" id="analyze-button" type="button"><span>Calculate &amp; check bbox</span><span aria-hidden="true">→</span></button>
-          <p class="input-note">Your coordinates stay in this browser tab. Only the files you choose are read.</p>
+          <div class="source-bar"><label for="geojson-input">Source</label><button class="text-button" id="sample-button" type="button">Load mismatch example</button></div>
+          <textarea id="geojson-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste GeoJSON here…"></textarea>
+          <div class="input-footer"><span id="source-name">Unsaved input</span><span id="input-size">0 B</span><button class="text-button" id="clear-button" type="button">Clear</button></div>
+          <button class="primary-button" id="analyze-button" type="button"><span>Calculate &amp; check bbox</span><svg class="symbol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
         </div>
         <div class="panel results-panel">
-          <div class="panel-heading"><div><span class="step-number">02</span><h2>Review the bounds</h2></div><span class="panel-caption" id="result-caption">Awaiting input</span></div>
-          <div id="status" class="status" role="status">Paste GeoJSON or load the example to see how this works.</div>
-          <div class="empty-state" id="empty-state" aria-hidden="true"><div class="empty-visual"><div class="empty-box empty-box-one"></div><div class="empty-box empty-box-two"></div><span>?</span></div><strong>A clearer boundary starts here.</strong><p>We’ll compare each declared box with a tight box calculated from its geometry.</p></div>
+          <div class="panel-heading"><h2>Bounding box</h2><span class="panel-caption" id="result-caption">Awaiting input</span></div>
+          <div id="status" class="status" role="status"></div>
+          <figure class="empty-state" id="empty-state">
+            <img src="/iceland.svg" width="640" height="348" alt="The west, south, east and north limits of Iceland’s main island, outlined in orange.">
+            <figcaption><span>Example / Iceland</span><a href="/bbox-map/#bbox=-24.475684,63.406689,-13.556104,66.526074" target="_blank" rel="noopener" aria-label="Open Iceland bounds on the map (new tab)">Open on map ↗</a></figcaption>
+          </figure>
           <div id="result-content" hidden>
             <div class="metrics"><div><span>POSITIONS</span><strong id="position-count">—</strong></div><div><span>BOXES CHECKED</span><strong id="box-count">—</strong></div><div><span>DIFFERENCES</span><strong id="difference-count">—</strong></div></div>
             <div id="no-bbox-note" class="result-row root-bounds" hidden></div>
@@ -128,7 +133,7 @@
         </div>
       </section>
       <section class="output-panel panel" id="output-panel" hidden aria-labelledby="output-title">
-        <div class="panel-heading"><div><span class="step-number">03</span><h2 id="output-title" tabindex="-1">Your repaired file</h2></div><span class="panel-caption" id="output-caption">Ready to export</span></div>
+        <div class="panel-heading"><h2 id="output-title" tabindex="-1">Repaired GeoJSON</h2><span class="panel-caption" id="output-caption">Ready to export</span></div>
         <p>Repair rewrites JSON formatting and uses browser number precision for calculated <code>bbox</code> values. Other numbers keep their original spelling.</p>
         <p id="output-import-warning" class="notice warning" hidden></p>
         <p id="output-preview-note" hidden>Only the beginning of this file is shown. Copy JSON and Download repaired GeoJSON use the complete file.</p>
@@ -141,21 +146,21 @@
         <div>
           <h2 id="example">How to fix a GeoJSON bbox mismatch</h2>
           <ol class="instructions">
-            <li>Paste your GeoJSON, choose a file, or select <strong>Load an example</strong>.</li>
+            <li>Paste your GeoJSON, choose a file, or select <strong>Load mismatch example</strong>.</li>
             <li>Select <strong>Calculate &amp; check bbox</strong>. A file without a bbox gets a calculated extent. For each existing box you’ll see the declared and calculated bounds.</li>
             <li>Review the differences. Copy an individual calculated bbox, or fix all mismatches together and download the repaired GeoJSON.</li>
           </ol>
           <p>To process several files, open <a href="#batch">Batch files</a>. Start with both editing options off to get a CSV report. Enable the edits you need and run again to download a ZIP containing only the verified changes. Files with errors are listed individually.</p>
-          <p>Already have four coordinates? Paste <code>[west, south, east, north]</code> into the <a href="/bbox-map/" target="_blank" rel="noopener">bbox map viewer (new tab)</a> to edit the area or convert it to GeoJSON, WKT, CSV, Leaflet or Overpass.</p>
+          <p>Already have four coordinates? Paste <code>[west, south, east, north]</code> into the <a href="/bbox-map/" target="_blank" rel="noopener" aria-label="bbox map viewer (new tab)">bbox map viewer ↗</a> to edit the area or convert it to GeoJSON, WKT, CSV, Leaflet or Overpass.</p>
         </div>
         <div class="scope-card">
-          <h3>Example from the checker</h3>
+          <h3>Example / A polygon with two mismatches</h3>
           <p>The sample polygon has corners at [2, 2], [3, 2], [3, 3], and [2, 3]. Both the feature and its collection declare a box that misses the polygon.</p>
           <dl class="bbox-values">
             <div><dt>Declared bbox</dt><dd><code>[0, 0, 1, 1]</code></dd></div>
             <div><dt>Calculated bbox</dt><dd><code>[2, 2, 3, 3]</code></dd></div>
           </dl>
-          <p>The repair updates both boxes. Read the <a href="/geojson-bbox-format/" target="_blank" rel="noopener">GeoJSON bbox format guide (new tab)</a> for coordinate order, elevation, and boxes that cross the dateline.</p>
+          <p>The repair updates both boxes. Read the <a href="/geojson-bbox-format/" target="_blank" rel="noopener" aria-label="GeoJSON bbox format guide (new tab)">GeoJSON bbox format guide ↗</a> for coordinate order, elevation, and boxes that cross the dateline.</p>
         </div>
       </section>
       <section class="below-grid scope-details" id="scope" aria-labelledby="scope-title">
@@ -210,7 +215,7 @@
       <code id="bounds-formatted"></code>
       <p id="bounds-feedback" role="status"></p>
     </dialog>
-    <footer><span>boundsmith. · A local-first utility</span><span>Based on <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 §5</a> · No account, no upload</span></footer>
+    <footer><a class="footer-wordmark" href="/"><img alt="" src="/favicon.svg" width="19" height="19">Boundsmith</a><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 · Bounding boxes ↗</a></footer>
   </div>
 </body>
 </html>

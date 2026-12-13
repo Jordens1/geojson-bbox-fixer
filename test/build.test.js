@@ -9,7 +9,7 @@ import { basename, join } from 'node:path';
 const root = new URL('../', import.meta.url);
 const sources = [
   'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'batch.css', 'src', 'geojson-bbox-format', 'bbox-map',
-  '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'bbox-example.png',
+  '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'bbox-example.png', 'iceland.svg',
 ];
 
 test('publishes coherent versioned assets and the canonical page set', async () => {
@@ -41,12 +41,18 @@ test('publishes coherent versioned assets and the canonical page set', async () 
 
       const guideLinks = [...home.matchAll(/<a\b([^>]*?\bhref="\/geojson-bbox-format\/"[^>]*)>([^<]+)<\/a>/g)];
       assert.equal(guideLinks.length, 2);
-      for (const [, attributes, label] of guideLinks) {
+      for (const [, attributes] of guideLinks) {
         assert.match(attributes, /\btarget="_blank"/);
         assert.match(attributes, /\brel="noopener"/);
-        assert.match(label, /\(new tab\)$/);
+        assert.match(attributes, /aria-label="[^"]+\(new tab\)"/);
       }
-      assert.match(guide, /<a href="\/#workflow">Open checker<\/a>/);
+      assert.match(guide, /<a href="\/#workflow">Checker<\/a>/);
+      const plate = home.match(/src="(\/assets\/iceland[.][0-9a-f]{12}[.]svg)"/)[1];
+      assert.match(await readAsset(plate), /Iceland/);
+      for (const html of [home, map, guide]) {
+        assert.match(html, /<a [^>]*aria-current="page"/);
+        assert.match(html, /class="brand"/);
+      }
 
       for (const page of [home, guide]) assert.ok(page.includes('href="/bbox-map/'));
       for (const page of [home, guide, map]) {

@@ -9,9 +9,17 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main class="site-shell guide">
-    <h1>Page not found</h1>
-    <p><a href="/">Open the GeoJSON bbox checker</a> or read the <a href="/geojson-bbox-format/">bbox format guide</a>.</p>
-  </main>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Boundsmith home"><img src="/favicon.svg" alt="" width="30" height="30">Boundsmith</a>
+      <nav aria-label="Main navigation"><a href="/#workflow">Checker</a><a href="/bbox-map/">Map &amp; converter</a><a href="/geojson-bbox-format/">Format guide</a></nav>
+    </header>
+    <main class="lost">
+      <p class="kicker">404 / Not found</p>
+      <h1>Page not found</h1>
+      <p>Return to the <a href="/">GeoJSON checker</a> or <a href="/bbox-map/">draw a bounding box</a>.</p>
+    </main>
+    <footer><a class="footer-wordmark" href="/"><img alt="" src="/favicon.svg" width="19" height="19">Boundsmith</a><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 · Bounding boxes ↗</a></footer>
+  </div>
 </body>
 </html>

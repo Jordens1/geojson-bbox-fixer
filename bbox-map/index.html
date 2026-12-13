@@ -11,7 +11,10 @@
   <meta property="og:title" content="BBox Map &amp; Converter – Draw, Export GeoJSON or WKT">
   <meta property="og:description" content="Draw a rectangle and convert it to GeoJSON, WKT, CSV, Leaflet or Overpass bounds in your browser.">
   <meta property="og:url" content="https://bboxfixer.com/bbox-map/">
+  <meta property="og:image" content="https://bboxfixer.com/bbox-example.png">
+  <meta property="og:image:alt" content="Boundsmith and the bounding box of Iceland’s main island.">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BBox Map Viewer","url":"https://bboxfixer.com/bbox-map/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Draw, edit and convert a 2D bounding box between bbox arrays, GeoJSON, WKT, CSV, Leaflet and Overpass in your browser."}</script>
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/bbox-map/map.css">
@@ -22,13 +25,13 @@
 <body>
   <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="/#workflow">GeoJSON checker</a><a href="/#batch">Batch files</a><a href="/geojson-bbox-format/">Format guide</a></nav>
+      <a class="brand" href="/" aria-label="Boundsmith home"><img src="/favicon.svg" alt="" width="30" height="30">Boundsmith</a>
+      <nav aria-label="Main navigation"><a href="/#workflow">Checker</a><a href="/bbox-map/" aria-current="page">Map &amp; converter</a><a href="/geojson-bbox-format/">Format guide</a></nav>
     </header>
     <main>
       <div class="hero">
-        <h1>BBox <span>map &amp; converter</span></h1>
-        <p>Draw a box or paste coordinates. Convert between GeoJSON, WKT, CSV, Leaflet, Overpass and a bbox array. Your data stays in this tab.</p>
+        <h1>BBox map &amp; converter</h1>
+        <p>Draw a box or paste coordinates. Convert its bounds to GeoJSON, WKT, CSV, Leaflet, Overpass or a bbox array.</p>
       </div>
       <noscript><p class="notice">Enable JavaScript to preview a box and download GeoJSON. See the coordinate examples below for the input format.</p></noscript>
       <section class="map-tool panel" id="converter" aria-label="Bounding box converter">
@@ -115,7 +118,8 @@
           <code id="geojson"></code>
         </div>
       </section>
-      <section class="guide" aria-label="How to map a bounding box">
+      <section class="guide map-guide" aria-label="How to map a bounding box">
+        <p class="kicker">Using the map</p>
         <h2>How do I get bbox coordinates from a map?</h2>
         <p>Select <strong>World</strong>, then <strong>Draw box</strong>. Drag across the area or tap two opposite corners. Select <strong>Fit box</strong> for a closer look. Drag the white corners to resize or the center handle to move the box. If the handles overlap at this scale, zoom in or edit the four edges directly.</p>
         <p id="map-help">Drag the background to pan. On a touchscreen, first select <strong>Pan map</strong>. With the map focused, use the arrow keys to pan, + and − to zoom, or Home to reset the view. Escape cancels a drag. <strong>Undo</strong> restores your last coordinate edit.</p>
@@ -134,7 +138,7 @@
         <p>In <code>[177, -20, -178, -16]</code>, the eastern edge lies across the antimeridian. The box spans 5° of longitude. Select <strong>World</strong> to see both edges of the map, or <strong>Fit box</strong> to see the continuous region. The exported <code>MultiPolygon</code> has one ring on each side of 180°, following <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.9">RFC 7946 on antimeridian cutting</a>.</p>
       </section>
     </main>
-    <footer><span>boundsmith. · A local-first utility</span><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5">GeoJSON bounding box specification</a></footer>
+    <footer><a class="footer-wordmark" href="/"><img alt="" src="/favicon.svg" width="19" height="19">Boundsmith</a><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 · Bounding boxes ↗</a></footer>
   </div>
 </body>
 </html>

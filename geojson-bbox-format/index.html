@@ -20,11 +20,21 @@
 <body>
   <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="/bbox-map/">Bbox map</a><a href="/#workflow">Open checker</a></nav>
+      <a class="brand" href="/" aria-label="Boundsmith home"><img src="/favicon.svg" alt="" width="30" height="30">Boundsmith</a>
+      <nav aria-label="Main navigation"><a href="/#workflow">Checker</a><a href="/bbox-map/">Map &amp; converter</a><a href="/geojson-bbox-format/" aria-current="page">Format guide</a></nav>
     </header>
-    <main class="guide">
-      <h1>GeoJSON bbox format and coordinate order</h1>
+    <main class="reference">
+      <nav class="chapters" aria-label="On this page">
+        <span class="kicker">On this page</span>
+        <a href="#order">Coordinate order</a>
+        <a href="#calculate">Calculate a bbox</a>
+        <a href="#height">Elevation</a>
+        <a href="#dateline">Antimeridian</a>
+        <a href="#poles">Polar regions</a>
+        <a href="#check">Check a file</a>
+      </nav>
+      <article class="guide">
+      <h1 id="order">GeoJSON bbox format and coordinate order</h1>
       <p>A two-dimensional GeoJSON bounding box uses <code>[west, south, east, north]</code>. The first two numbers locate the southwest corner and the last two locate the northeast corner. Each pair puts longitude before latitude.</p>
       <section class="coordinate-example" aria-label="2D bbox coordinates for San Francisco">
         <code>{"bbox":[-122.50,37.70,-122.35,37.82]}</code>
@@ -37,7 +47,7 @@
         <a href="/bbox-map/#bbox=-122.50,37.70,-122.35,37.82">View this San Francisco bbox on the map →</a>
       </section>
       <p>In GeoJSON, <code>coordinates</code> holds the positions that define a geometry. The optional <code>bbox</code> is a flat array describing its extent. A point at <code>[12, 55]</code> has a tight bbox of <code>[12, 55, 12, 55]</code>.</p>
-      <h2>Calculate a bbox from coordinates</h2>
+      <h2 id="calculate">Calculate a bbox from coordinates</h2>
       <p>Consider three points near San Francisco. Pick the westernmost and easternmost longitudes, then the southernmost and northernmost latitudes. The four bounds can come from different points.</p>
       <pre><code>{
   "type": "MultiPoint",
@@ -51,20 +61,21 @@
       <p>The first point supplies the west edge (−122.50°), the second the south edge (37.70°), and the third both the east and north edges. A collection’s bbox must enclose the coordinates of all its children.</p>
       <p>To try it yourself, remove the <code>bbox</code> member and the comma before it. Paste the remaining object into the <a href="/#workflow">GeoJSON bbox calculator</a>. The result should match the four bounds above.</p>
       <p>For a folder of GeoJSON files, <a href="/#batch">calculate all bounding boxes and save a CSV</a>. To convert one rectangle to WKT, Leaflet bounds or an Overpass filter, open the <a href="/bbox-map/#converter">bbox converter</a>.</p>
-      <h2>Where elevation goes in a 3D bbox</h2>
+      <h2 id="height">Where elevation goes in a 3D bbox</h2>
       <p>For positions with elevation, each corner has three values. Write <code>[west, south, lowest, east, north, highest]</code>. For the points <code>[10, 42, 85]</code> and <code>[11, 41, 120]</code>, the bbox is <code>[10, 41, 85, 11, 42, 120]</code>. The third and sixth values are elevations in metres.</p>
-      <h2>When the east longitude is smaller than the west</h2>
+      <h2 id="dateline">When the east longitude is smaller than the west</h2>
       <p>Points at <code>[179, 10]</code> and <code>[-179, 12]</code> sit two degrees of longitude apart across the antimeridian. Their tight bbox is <code>[179, 10, -179, 12]</code>. Sorting the longitudes numerically would describe the other 358 degrees.</p>
       <p>For a larger example, <a href="/bbox-map/#bbox=177,-20,-178,-16">view the five-degree Fiji bbox</a>. Its longitude range runs three degrees from 177°E to the date line and another two degrees to 178°W.</p>
       <p>This example uses separate points. If a line or polygon crosses the dateline, RFC 7946 recommends cutting it there. A bbox change alone cannot split the geometry. See <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-3.1.9">RFC 7946 on antimeridian cutting</a> and <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5.2">antimeridian bounding boxes</a>.</p>
 
-      <h2>When a bbox reaches a pole</h2>
+      <h2 id="poles">When a bbox reaches a pole</h2>
       <p>A slice touching the North Pole can use <code>[10, 80, 20, 90]</code>. A cap covering every longitude can use <code>[-180, 80, 180, 90]</code>. The same rule applies at −90° for the South Pole. <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5.3">RFC 7946 on polar bounding boxes</a>.</p>
       <p>The checker uses the supplied coordinate segments. A declared full polar cap may need manual review when its rings leave the coverage uncertain.</p>
-      <h2>Check a declared bbox against a file</h2>
+      <h2 id="check">Check a declared bbox against a file</h2>
       <p>If a point falls outside a declared box, a spatial filter using that box can miss it. If every point is inside a larger box, decide whether that extra coverage is intentional before changing it. The <a href="/#workflow">GeoJSON bbox checker</a> shows the declared and calculated values side by side.</p>
+      </article>
     </main>
-    <footer><span>boundsmith. · A local-first utility</span><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5">GeoJSON bounding box specification</a></footer>
+    <footer><a class="footer-wordmark" href="/"><img alt="" src="/favicon.svg" width="19" height="19">Boundsmith</a><a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 · Bounding boxes ↗</a></footer>
   </div>
 </body>
 </html>

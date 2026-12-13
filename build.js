@@ -25,6 +25,7 @@ for (const file of ['favicon.svg', 'favicon.png', 'bbox-example.png', '_headers'
   await cp(join(root, file), join(output, file));
 }
 
+const plateFile = await writeAsset('iceland.svg', await readSource('iceland.svg'));
 const mapFile = await writeAsset('map.js', await readSource('bbox-map/map.js'));
 const mapStyle = await writeAsset('map.css', await readSource('bbox-map/map.css'));
 const landFile = await writeAsset('world.svg', await readSource('bbox-map/world.svg'));
@@ -59,6 +60,7 @@ const styleLink = `href="/assets/${stylesFile}"`;
 for (const page of ['index.html', 'geojson-bbox-format/index.html', 'bbox-map/index.html', '404.html']) {
   let html = replaceRequired(await readSource(page), 'href="/styles.css"', styleLink);
   if (page === 'index.html') {
+    html = replaceRequired(html, 'src="/iceland.svg"', `src="/assets/${plateFile}"`);
     html = replaceRequired(html, 'href="/batch.css"', `href="/assets/${batchStyle}"`);
     html = replaceRequired(html, 'src="./src/app.js"', `src="/assets/${appFile}"`);
     html = replaceRequired(html, 'data-src="/bbox-map/world.svg"', `data-src="/assets/${landFile}"`);

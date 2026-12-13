@@ -58,6 +58,10 @@ Open [Batch files](https://bboxfixer.com/#batch) or select multiple files on the
 - Choose a format for the bounds ZIP to download a 2D extent for each eligible file. The button reports how many are included. A skipped row, an unusable root or a zero-area box in a polygon format can reduce the count. ZIP files use stored entries with unique UTF-8 names, so archives can be as large as their contents.
 - **Try 3 examples** demonstrates a mismatch, a missing dateline-spanning root and a matching 3D point. All processing runs locally. No file names, coordinates or contents are placed in URLs or browser storage.
 
+## Visual assets
+
+The checker illustrates the four bounds of Iceland’s main island before the first result. `iceland.svg` uses the largest local island polygon from [Natural Earth 1:50m land](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/) and adjusts the latitude scale for readability at 65° north. The caption link passes the full example bounds to the map. The interactive map keeps the smaller 1:110m world dataset. Both datasets are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The type styles use local system fonts. The site needs no third-party fonts, map tiles or runtime libraries.
+
 ## Search indexing
 
 The public search entries are the [bbox calculator and checker](https://bboxfixer.com/), [bbox format guide](https://bboxfixer.com/geojson-bbox-format/) and [bbox map viewer](https://bboxfixer.com/bbox-map/). They ship as static HTML with self-referencing canonical URLs. The sitemap lists all three pages and is advertised in `robots.txt`. The top-level `404.html` gives missing paths a real 404 on Cloudflare Pages. The `www` hostname redirects to the canonical host, and Pages preview domains carry `noindex`.
