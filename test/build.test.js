@@ -9,8 +9,21 @@ import { basename, join } from 'node:path';
 const root = new URL('../', import.meta.url);
 const sources = [
   'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'batch.css', 'src', 'geojson-bbox-format', 'bbox-map',
-  '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'bbox-example.png', 'iceland.svg',
+  '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'favicon.ico',
+  'apple-touch-icon.png', 'bbox-example.png', 'iceland.svg',
 ];
+
+test('icon fallbacks cover browser tabs, search and home screens', async () => {
+  for (const [file, size] of [['favicon.png', 96], ['apple-touch-icon.png', 180]]) {
+    const png = await readFile(new URL(file, root));
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size]);
+  }
+  const ico = await readFile(new URL('favicon.ico', root));
+  assert.equal(ico.readUInt16LE(2), 1);
+  const entries = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => 6 + 16 * i);
+  assert.deepEqual(entries.map((start) => [ico[start], ico[start + 1]]), [[16, 16], [32, 32], [48, 48]]);
+});
 
 test('publishes coherent versioned assets and the canonical page set', async () => {
   const fixture = await mkdtemp(join(tmpdir(), 'bbox-build-test-'));
@@ -35,7 +48,15 @@ test('publishes coherent versioned assets and the canonical page set', async () 
       assert.deepEqual(canonical, ['https://bboxfixer.com/', 'https://bboxfixer.com/geojson-bbox-format/', 'https://bboxfixer.com/bbox-map/']);
       assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (entry) => entry[1]), canonical);
       assert.match(robots, /^Sitemap: https:\/\/bboxfixer\.com\/sitemap\.xml$/m);
-      for (const html of [home, guide, map, missing]) assert.match(html, /<html lang="en">/);
+      for (const html of [home, guide, map, missing]) {
+        assert.match(html, /<html lang="en">/);
+        assert.ok(html.includes('rel="icon" href="/favicon.png" type="image/png" sizes="96x96"'));
+        assert.ok(html.includes('rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"'));
+        assert.ok(html.includes('rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"'));
+      }
+      for (const file of ['favicon.png', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) {
+        assert.deepEqual(await readFile(join(fixture, 'dist', file)), await readFile(new URL(file, root)));
+      }
       assert.match(headers, /^\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable$/m);
       assert.match(headers, /^\/geojson-bbox-format\/\n  Cache-Control: no-cache$/m);
 

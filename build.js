@@ -21,7 +21,10 @@ async function writeAsset(path, content) {
 
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'assets'), { recursive: true });
-for (const file of ['favicon.svg', 'favicon.png', 'bbox-example.png', '_headers', '_redirects', 'robots.txt', 'sitemap.xml']) {
+for (const file of [
+  'favicon.svg', 'favicon.png', 'favicon.ico', 'apple-touch-icon.png', 'bbox-example.png',
+  '_headers', '_redirects', 'robots.txt', 'sitemap.xml',
+]) {
   await cp(join(root, file), join(output, file));
 }
 

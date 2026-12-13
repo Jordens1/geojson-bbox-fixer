@@ -11,11 +11,13 @@ const host = process.env.BBOX_HOST || '127.0.0.1';
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 const pages = new Map([['/', 'index.html'], ['/geojson-bbox-format/', 'geojson-bbox-format/index.html'], ['/bbox-map/', 'bbox-map/index.html']]);
 const assets = new Set([
-  '/styles.css', '/batch.css', '/iceland.svg', '/favicon.svg', '/favicon.png', '/bbox-example.png', '/robots.txt', '/sitemap.xml',
+  '/styles.css', '/batch.css', '/iceland.svg', '/bbox-example.png', '/robots.txt', '/sitemap.xml',
+  '/favicon.svg', '/favicon.png', '/favicon.ico', '/apple-touch-icon.png',
   '/src/app.js', '/src/preview.js', '/src/worker.js', '/src/engine.js', '/src/batch.js', '/src/batch-worker.js',
   '/src/queue.js', '/src/formats.js', '/src/export.js', '/src/converter.js',
   '/bbox-map/map.css', '/bbox-map/converter.css', '/bbox-map/map.js', '/bbox-map/world.svg',
