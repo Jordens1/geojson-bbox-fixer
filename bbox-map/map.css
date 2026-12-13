@@ -62,7 +62,24 @@
 .zoom { display: flex; padding: 3px; background: #eaf1eb; border-radius: 9px; }
 .zoom button { border: none; font-size: 12px; padding: 8px 14px; font-weight: 700; border-radius: 6px; color: #335145; background: transparent; }
 .zoom [aria-pressed="true"] { color: #fff; background: #143d34; }
-#map { display: block; width: 100%; aspect-ratio: 2; margin-top: 12px; border-radius: 10px; background: #e5f1f4; }
+#map { display: block; width: 100%; aspect-ratio: 2; margin-top: 12px; border-radius: 10px; background: #e5f1f4; cursor: grab; user-select: none; }
+#map.panning, #handles * { touch-action: none; }
+#map:active { cursor: grabbing; }
+#map.drawing #handles, #map.panning #handles { display: none; }
+#handles > g { cursor: nwse-resize; }
+#handles [data-handle="ne"], #handles [data-handle="sw"] { cursor: nesw-resize; }
+#handles [data-handle="move"] { cursor: move; }
+#handles .knob { fill: white; stroke: #00563f; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#handles [data-handle="move"] .knob { fill: #00563f; stroke: white; }
+#handles g:hover .knob { stroke: #143d34; fill: #80ecc1; }
+.map-controls { display: flex; gap: 6px 14px; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.map-controls div { display: flex; gap: 4px; }
+.map-controls button { min-width: 44px; padding: 0 8px; border: 1px solid #b9cdc2; background: white; color: #174d3c; font-size: 12px; font-weight: 700; border-radius: 7px; }
+.map-controls button:hover:not(:disabled) { background: #e4f6ec; }
+.map-controls button[aria-pressed="true"] { background: #143d34; color: white; }
+.map-controls button[aria-pressed="true"]:hover:not(:disabled) { background: #225a48; }
+#zoom-in, #zoom-out { font-size: 18px; }
+#map-position { font: 12px/1.5 ui-monospace, monospace; color: #426155; font-variant-numeric: tabular-nums; }
 #map.drawing { touch-action: none; cursor: crosshair; user-select: none; outline: 2px solid #158566; }
 #map.drawing #selection { opacity: .3; }
 #draft, #corner { stroke: #004934; stroke-width: 2; fill: #08ac7a; }
@@ -101,6 +118,7 @@
   .buttons .primary-button { justify-content: center; }
 }
 @media (max-width: 415px) {
+  .map-controls button { padding-inline: 6px; }
   .examples { gap: 6px; }
   .examples button { padding-inline: 7px; }
   .draw-actions { gap: 8px; }

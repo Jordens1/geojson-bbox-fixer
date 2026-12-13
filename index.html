@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>GeoJSON Bbox Calculator &amp; Checker | Boundsmith</title>
-  <meta name="description" content="Calculate a bounding box from GeoJSON coordinates. Copy the bbox array, check nested bounds for mismatches, or download a fixed file. No upload required.">
+  <meta name="description" content="Calculate a bounding box from GeoJSON coordinates. Check up to 50 files, export a CSV of bounds or download verified repairs as a ZIP. No uploads.">
   <link rel="canonical" href="https://bboxfixer.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Boundsmith">
@@ -16,34 +16,87 @@
   <meta property="og:image:alt" content="A GeoJSON bounding box corrected from [0, 0, 1, 1] to [2, 2, 3, 3].">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Boundsmith","url":"https://bboxfixer.com/"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GeoJSON Bbox Calculator & Checker","url":"https://bboxfixer.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Calculate a bounding box from GeoJSON coordinates, check declared bounds and repair mismatches in your browser."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GeoJSON Bbox Calculator & Checker","url":"https://bboxfixer.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"description":"Calculate and check bounding boxes for one or more GeoJSON files, export a CSV and download repaired copies in your browser."}</script>
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/batch.css">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Boundsmith home"><span class="brand-mark" aria-hidden="true">⌗</span><span>boundsmith<span class="brand-period">.</span></span></a>
-      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/bbox-map/" target="_blank" rel="noopener">Bbox map (new tab)</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Format guide (new tab)</a></nav>
+      <nav aria-label="Main navigation"><a href="#workflow">Open checker</a><a href="/bbox-map/" target="_blank" rel="noopener">Map &amp; converter (new tab)</a><a href="/geojson-bbox-format/" target="_blank" rel="noopener">Format guide (new tab)</a></nav>
     </header>
     <main>
       <section class="hero" aria-labelledby="page-title">
         <h1 id="page-title">GeoJSON bbox <span>calculator &amp; checker</span></h1>
-        <p>Calculate a bounding box from GeoJSON coordinates and copy the <code>bbox</code> array. Compare declared and calculated bounds on a map, then fix mismatches.</p>
+        <p>Calculate bounds from GeoJSON coordinates, compare them on a map and fix mismatches. Check one file or export a CSV for up to 50 files.</p>
         <div class="hero-points"><span>⌁ &nbsp;No upload</span><span>◫ &nbsp;Nested bbox checks</span><span>↗ &nbsp;Dateline aware</span></div>
       </section>
       <noscript><p class="notice">Enable JavaScript to inspect a file in your browser. You can also read the <a href="#example">worked example</a> below.</p></noscript>
-      <section class="workspace" id="workflow" aria-label="GeoJSON checker workspace">
+      <nav class="work-modes" id="workflow" aria-label="Processing mode">
+        <a href="#workflow" id="single-mode" aria-current="true">Single file</a>
+        <a href="#batch" id="batch-mode">Batch files</a>
+      </nav>
+      <section id="batch" class="panel" aria-labelledby="batch-title" hidden>
+        <div class="batch-intro">
+          <div><h2 id="batch-title">Batch GeoJSON checker</h2>
+            <p>Check up to 50 files locally. Export their bounds or download verified copies.</p></div>
+          <button class="row-inspect" id="batch-examples" type="button" hidden>Try 3 examples ↗</button>
+        </div>
+        <div id="batch-loading" role="status">Loading the batch checker…</div>
+        <div id="batch-controls" hidden>
+          <div class="batch-setup">
+            <label class="file-target" id="batch-drop" for="batch-picker">
+              <span class="upload-icon" aria-hidden="true">↥</span>
+              <strong>Drop files or click to add</strong>
+              <span>.geojson / .json · 5 MiB each · 50 MiB total</span>
+              <input id="batch-picker" type="file" multiple accept=".geojson,.json,application/geo+json,application/json">
+            </label>
+            <fieldset id="batch-options">
+              <legend>Optional edits to new copies</legend>
+              <label><input type="checkbox" id="batch-repair"> Fix mismatched bbox values</label>
+              <label><input type="checkbox" id="batch-root"> Add missing root bbox values</label>
+              <p>Check first if a wider declared box may be intentional. Originals stay unchanged.</p>
+            </fieldset>
+          </div>
+          <div class="batch-actions">
+            <button id="batch-run" type="button" class="primary-button" disabled>Check files</button>
+            <button id="batch-cancel" type="button" class="secondary-button" hidden>Stop</button>
+            <span id="batch-count">No files selected</span>
+            <button id="batch-clear" type="button" class="row-inspect" hidden>Clear all</button>
+          </div>
+          <progress id="batch-progress" aria-label="Files checked" hidden></progress>
+          <p id="batch-message" class="status file-status" role="status"></p>
+          <div id="batch-exports" hidden>
+            <div class="batch-downloads">
+              <button class="secondary-button" id="batch-csv" type="button">Download report CSV</button>
+              <button class="secondary-button" id="batch-fixed" type="button" hidden>Repaired files ZIP</button>
+              <div class="batch-format"><label for="batch-format">2D bounds</label>
+                <select id="batch-format"></select>
+                <button class="secondary-button" id="batch-bounds" type="button">Bounds ZIP</button>
+              </div>
+            </div>
+            <p id="batch-export-hint" role="status"></p>
+          </div>
+          <div class="batch-table" id="batch-table" hidden>
+            <div class="batch-columns" aria-hidden="true"><span>File</span><span>Check result</span><span>Calculated root bbox</span><span>Actions</span></div>
+            <ol id="batch-list" aria-label="Selected files and results"></ol>
+          </div>
+        </div>
+      </section>
+      <div id="single-workspace">
+      <section class="workspace" aria-label="GeoJSON checker workspace">
         <div class="panel input-panel">
           <div class="panel-heading"><div><span class="step-number">01</span><h2>Bring your GeoJSON</h2></div><span class="panel-caption">.geojson / .json · up to 5 MiB</span></div>
-          <div class="input-options"><label class="file-target" id="drop-zone" for="file-input"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop a file here</strong><span>or click to choose one from your device</span><input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" aria-describedby="file-status source-name"></label><div class="input-or"><span>OR PASTE BELOW</span></div></div>
+          <div class="input-options"><label class="file-target" id="drop-zone" for="file-input"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop GeoJSON files here</strong><span>or click to choose · multiple files open in batch mode</span><input id="file-input" type="file" multiple accept=".geojson,.json,application/geo+json,application/json" aria-describedby="file-status source-name"></label><div class="input-or"><span>OR PASTE BELOW</span></div></div>
           <div id="file-status" class="status error file-status" role="status"></div>
           <label class="field-label" for="geojson-input">GeoJSON source <span id="source-name">Unsaved input</span></label>
           <textarea id="geojson-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a GeoJSON Feature, FeatureCollection, or Geometry here…"></textarea>
           <div class="input-footer"><button class="text-button" id="sample-button" type="button">Load an example ↗</button><button class="text-button" id="clear-button" type="button">Clear input</button><span id="input-size">0 B</span></div>
           <button class="primary-button" id="analyze-button" type="button"><span>Calculate &amp; check bbox</span><span aria-hidden="true">→</span></button>
-          <p class="input-note">Your coordinates stay in this browser tab. Only the file you choose is read.</p>
+          <p class="input-note">Your coordinates stay in this browser tab. Only the files you choose are read.</p>
         </div>
         <div class="panel results-panel">
           <div class="panel-heading"><div><span class="step-number">02</span><h2>Review the bounds</h2></div><span class="panel-caption" id="result-caption">Awaiting input</span></div>
@@ -83,6 +136,7 @@
         <div class="output-actions"><button class="primary-button" id="download-button" type="button" aria-describedby="output-import-warning"><span>Download repaired GeoJSON</span><span aria-hidden="true">↓</span></button><button class="secondary-button" id="copy-button" type="button" aria-describedby="output-import-warning output-copy-status">Copy JSON</button></div>
         <span id="output-copy-status" class="copy-feedback" role="status"></span>
       </section>
+      </div>
       <section class="below-grid" aria-labelledby="example">
         <div>
           <h2 id="example">How to fix a GeoJSON bbox mismatch</h2>
@@ -91,7 +145,8 @@
             <li>Select <strong>Calculate &amp; check bbox</strong>. A file without a bbox gets a calculated extent. For each existing box you’ll see the declared and calculated bounds.</li>
             <li>Review the differences. Copy an individual calculated bbox, or fix all mismatches together and download the repaired GeoJSON.</li>
           </ol>
-          <p>Already have four coordinates? Paste <code>[west, south, east, north]</code> into the <a href="/bbox-map/" target="_blank" rel="noopener">bbox map viewer (new tab)</a> to see the area and export its GeoJSON boundary.</p>
+          <p>To process several files, open <a href="#batch">Batch files</a>. Start with both editing options off to get a CSV report. Enable the edits you need and run again to download a ZIP containing only the verified changes. Files with errors are listed individually.</p>
+          <p>Already have four coordinates? Paste <code>[west, south, east, north]</code> into the <a href="/bbox-map/" target="_blank" rel="noopener">bbox map viewer (new tab)</a> to edit the area or convert it to GeoJSON, WKT, CSV, Leaflet or Overpass.</p>
         </div>
         <div class="scope-card">
           <h3>Example from the checker</h3>
@@ -145,7 +200,15 @@
       </dl>
       <p id="bounds-notes"></p>
       <p>Small areas appear as dots. Use World to locate distant boxes. Coastlines by <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
-      <button id="bounds-download" class="secondary-button" type="button">Download 2D bounds as GeoJSON</button>
+      <div class="bounds-export">
+        <label for="bounds-format">2D bounds</label>
+        <select id="bounds-format"></select>
+        <button id="bounds-copy" class="secondary-button" type="button">Copy</button>
+        <button id="bounds-download" class="secondary-button" type="button">Download</button>
+      </div>
+      <p id="bounds-hint"></p>
+      <code id="bounds-formatted"></code>
+      <p id="bounds-feedback" role="status"></p>
     </dialog>
     <footer><span>boundsmith. · A local-first utility</span><span>Based on <a href="https://www.rfc-editor.org/rfc/rfc7946.html#section-5" target="_blank" rel="noopener noreferrer">RFC 7946 §5</a> · No account, no upload</span></footer>
   </div>

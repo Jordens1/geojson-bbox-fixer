@@ -1,4 +1,5 @@
 import { bboxGeometry, compactGrid, drawGrid, mapViewport } from '../bbox-map/map.js';
+import { bindExport } from './export.js';
 
 // A 3D bbox contains two [lon, lat, elevation] positions. Retain the
 // original array in the report and project just these edges for the map.
@@ -52,14 +53,6 @@ function markShape(layer, bounds, viewWidth) {
   marker.setAttribute('r', Math.max(span, height) < viewWidth / 50 ? viewWidth / 85 : 0);
 }
 
-function download(geometry) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(geometry, null, 2)], { type: 'application/geo+json' }));
-  link.download = 'calculated-bounds.geojson';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-
 export function showMap(row) {
   const get = id => document.getElementById(id);
   const { computed, declared, different, geometry } = previewBounds(row);
@@ -77,8 +70,13 @@ export function showMap(row) {
   get('bounds-calculated').textContent = JSON.stringify(computed);
   get('bounds-declared').textContent = declared ? JSON.stringify(declared) : '';
   get('bounds-key').hidden = !different;
-  get('bounds-download').hidden = !geometry;
-  get('bounds-download').onclick = geometry ? () => download(geometry) : null;
+  const format = get('bounds-format');
+  const render = bindExport({
+    select: format, copy: get('bounds-copy'), save: get('bounds-download'), output: get('bounds-formatted'),
+    hint: get('bounds-hint'), status: get('bounds-feedback'), basename: 'calculated-bounds',
+  });
+  if (!geometry) format.value = 'bbox';
+  render(computed);
   const map = get('bounds-map');
   const areas = { calculated: computed, declared, world: computed };
   if (different) areas.both = combinedBounds(computed, declared);
@@ -105,7 +103,8 @@ export function showMap(row) {
     compactGrid.removeEventListener?.('change', draw);
     if (dialog.open) return;
     for (const button of modes) button.onclick = null;
-    get('bounds-download').onclick = null;
+    render(null);
+    format.onchange = null;
     for (const id of ['bounds-calculated', 'bounds-declared', 'bounds-path', 'bounds-notes', 'preview-grid']) get(id).replaceChildren();
     for (const shape of dialog.querySelectorAll('#preview-shapes rect, #preview-shapes circle')) {
       for (const attr of ['x', 'y', 'width', 'height', 'cx', 'cy', 'r']) shape.removeAttribute(attr);

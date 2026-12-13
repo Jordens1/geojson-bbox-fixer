@@ -477,14 +477,14 @@ async function loadFile(file) {
 input.addEventListener('input', () => { sourceName = 'geojson'; el('source-name').textContent = 'Unsaved input'; invalidate(); });
 el('file-input').addEventListener('change', (event) => {
   const picker = event.currentTarget;
-  const file = picker.files?.[0];
-  picker.value = ''; // Allow the same file to be selected again.
-  loadFile(file);
+  const files = Array.from(picker.files || []);
+  picker.value = ''; // Allow the same files to be selected again.
+  selectFiles(files);
 });
 const dropZone = el('drop-zone');
 dropZone.addEventListener('dragover', (event) => { event.preventDefault(); dropZone.classList.add('dragging'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
-dropZone.addEventListener('drop', (event) => { event.preventDefault(); dropZone.classList.remove('dragging'); loadFile(event.dataTransfer?.files?.[0]); });
+dropZone.addEventListener('drop', (event) => { event.preventDefault(); dropZone.classList.remove('dragging'); selectFiles(Array.from(event.dataTransfer?.files || [])); });
 el('sample-button').addEventListener('click', () => { input.value = JSON.stringify(sample, null, 2) + '\n'; sourceName = 'sample'; el('source-name').textContent = 'Synthetic example'; invalidate(); });
 el('clear-button').addEventListener('click', () => { input.value = ''; el('file-input').value = ''; sourceName = 'geojson'; el('source-name').textContent = 'Unsaved input'; invalidate(); input.focus(); });
 el('analyze-button').addEventListener('click', analyze);
@@ -537,3 +537,34 @@ copyButton.addEventListener('click', async () => {
     feedback.textContent = 'Clipboard access is unavailable. The output is selected for manual copying.';
   }
 });
+
+
+let batchModule;
+async function showMode() {
+  const batch = location.hash === '#batch';
+  el('batch').hidden = !batch;
+  el('single-workspace').hidden = batch;
+  el('single-mode').setAttribute('aria-current', String(!batch));
+  el('batch-mode').setAttribute('aria-current', String(batch));
+  if (!batch) return;
+  el('workflow').scrollIntoView({ block: 'start' });
+  try {
+    batchModule ??= import('./queue.js');
+    return await batchModule;
+  } catch {
+    el('batch-loading').textContent = 'Could not load batch tools. Reload the page to try again.';
+  }
+}
+
+async function selectFiles(files) {
+  if (files.length < 2) return loadFile(files[0]);
+  inputRevision++;
+  if (location.hash !== '#batch') location.hash = 'batch';
+  const queue = await showMode();
+  queue?.addFiles(files);
+}
+
+if (typeof location !== 'undefined') {
+  window.addEventListener('hashchange', showMode);
+  if (location.hash === '#batch') showMode();
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBbox, bboxGeometry, mapViewport, drawnBbox } from '../bbox-map/map.js';
+import { parseBbox, bboxGeometry, mapViewport, drawnBbox, navigateView, editBox } from '../bbox-map/map.js';
 import { analyzeText } from '../src/engine.js';
 
 test('accepts a comma list, JSON array or top-level bbox in longitude, latitude order', () => {
@@ -96,4 +96,36 @@ test('a full width selection covers the globe, a point at the dateline has no ar
     assert.deepEqual(drawnBbox([x, 5], [x, 5]), [x, 5, x, 5]);
     assert.equal(bboxGeometry(drawnBbox([x, 5], [x, 20])), null);
   }
+});
+
+test('map zoom stays centered, wraps longitude and stops at the poles', () => {
+  const earth = mapViewport([-180, -90, 180, 90], true);
+  const zoomed = navigateView(earth, 0, 0, .5);
+  assert.deepEqual(zoomed, { x: -90, y: -45, width: 180 });
+  assert.deepEqual(navigateView(zoomed, 190, -120), { x: -260, y: -90, width: 180 });
+  assert.deepEqual(navigateView(zoomed, -190, 120), { x: 80, y: 0, width: 180 });
+  assert.deepEqual(navigateView(zoomed, 0, 0, 4), { x: -180, y: -90, width: 360 });
+  assert.equal(navigateView(zoomed, 0, 0, .001).width, .18);
+  const fine = navigateView({ x: 179.96, y: -48, width: .08 }, .03, -.01, .01);
+  assert.equal(fine.width, .02);
+  assert.ok(Math.abs(fine.x + 179.98) < 1e-6);
+  assert.ok(Math.abs(fine.y + 47.995) < 1e-6);
+});
+
+test('resize keeps the opposite corner and clamps handles crossing an edge', () => {
+  const box = [10, -20, 25.12345678, 5];
+  assert.deepEqual(editBox(box, 'nw', -2, 100), [8, -20, 25.12345678, 90]);
+  assert.deepEqual(editBox(box, 'sw', 100, 100), [25.12345678, 5, 25.12345678, 5]);
+  assert.deepEqual(editBox(box, 'se', 1, -100), [10, -90, 26.123457, 5]);
+  assert.deepEqual(editBox(box, 'ne', -100, -100), [10, -20, 10, -20]);
+});
+
+test('resizing and moving across 180° preserves a continuous box and never crosses a pole', () => {
+  const fiji = [177, -20, -178, -16];
+  assert.deepEqual(editBox(fiji, 'ne', -4, 1), [177, -20, 178, -15]);
+  assert.deepEqual(editBox(fiji, 'sw', 4, -1), [-179, -21, -178, -16]);
+  assert.deepEqual(editBox(fiji, 'move', 5, 200), [-178, 86, -173, 90]);
+  assert.deepEqual(editBox(fiji, 'move', -5, -200), [172, -90, 177, -86]);
+  assert.deepEqual(editBox([175, 5, 179, 8], 'ne', 2, 0), [175, 5, -179, 8]);
+  assert.deepEqual(editBox([-180, -90, 180, 90], 'move', 40, 10), [-180, -90, 180, 90]);
 });

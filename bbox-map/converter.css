@@ -1,0 +1,30 @@
+#converter { scroll-margin-top: 12px; }
+.format-row, .output-info { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
+.coordinates .format-row { justify-content: space-between; }
+.export .format-row label { font-size: 16px; font-weight: 700; letter-spacing: -.025em; }
+#format-input {
+  width: 100%; min-height: 92px; resize: vertical; display: block; padding: 10px 12px;
+  border: 1px solid #adc4b6; border-radius: 10px; background: #fbfdfb; color: #18372c;
+  font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#format-input[aria-invalid="true"] { border-color: #bb432e; }
+.coordinates .import-bounds {
+  display: inline-flex; align-items: center; position: relative; min-height: 44px; padding: 0 10px;
+  color: #105c47; border: 1px solid #adc4b6; border-radius: 6px;
+  font-size: 12px; letter-spacing: 0; cursor: pointer; overflow: hidden;
+}
+.import-bounds input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.import-bounds:focus-within { outline: 2px solid #10694e; outline-offset: 3px; }
+.import-bounds:hover { background: #ecf7ef; }
+#extent-size, .output-info { color: #50695d; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+#extent-size { margin: 0; font-variant-numeric: tabular-nums; }
+.output-info { margin-top: 14px; }
+.output-info #result { font-size: 14px; color: #204638; }
+#geojson { white-space: pre-wrap; margin-top: 8px; max-height: 200px; overflow: auto; }
+.map-tool .export .buttons button { min-height: 44px; }
+@media (max-width: 620px) {
+  .export .format-row { width: 100%; justify-content: space-between; }
+  .coordinates .examples { gap: 6px; }
+  .coordinates .examples > * { flex: auto; justify-content: center; }
+}
+.coordinates .import-bounds, .import-bounds input { min-width: 0; max-width: 100%; }

@@ -1,6 +1,6 @@
 # GeoJSON Bbox Mismatch Fixer
 
-Standalone static site for comparing declared GeoJSON bbox values with coordinate-derived tight bounds, explaining each difference, copying a calculated bbox, replacing differing values, and downloading a repaired file. No dependencies, account, API, upload or telemetry.
+Standalone static site for comparing, editing and converting bounding boxes, with local single-file and batch GeoJSON checks. No dependencies, account, API, upload or telemetry.
 
 ## Run locally
 
@@ -32,7 +32,31 @@ Open http://127.0.0.1:8788/. Run npm test for the engine and build regression su
 
 For an input without a root bbox the checker displays the calculated root array whenever one is available. Copy it without modifying the file. Select **View on map** on the calculated root or any verifiable result. The in-page dialog opens with both extents in view when they differ, supports switching to either extent or the world, and can export the calculated 2D boundary. A 3D input keeps its original six-number copy action. Only its horizontal footprint appears in the dialog. Coordinates remain in memory, outside the URL and browser storage.
 
-The separate map accepts a four-number WGS84 bbox, a comma list or JSON with a top-level bbox. Use **Draw box** to drag or tap two corners. Drawn edges round to six decimal places. Edit the west, south, east and north values, swap longitudes, or undo the last drawing or edge adjustment. A box crossing the antimeridian exports split geometry. Points and lines have no polygon export. The map uses local [Natural Earth public domain land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) at 1:110m for regional context. Only built-in examples link coordinates in a URL fragment. The viewer never writes user input to a URL.
+The [map and converter](https://bboxfixer.com/bbox-map/) accepts WGS84 rectangles. Use **Draw box** to drag or tap two corners. Drag a corner to resize the box or drag its center to move it. Drawn edges round to six decimal places. Edit west, south, east and north, swap longitudes, or undo the last drawing or edge adjustment. Drag the background to pan. On touchscreens choose **Pan map** first, so normal scrolling remains available. The focused map supports arrow keys, +, − and Home. Escape cancels a gesture. Navigation changes only the view. At widths below 1° a coordinate grid replaces the land outline. Minimum viewport width is 0.02°. The map uses local [Natural Earth public domain land outlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) at 1:110m for regional context. Only built-in examples link coordinates in a URL fragment. The viewer never writes user input to a URL.
+
+## Coordinate formats
+
+Choose a format beside **Coordinates** or open a UTF-8 file of up to 5 MiB. The extension selects the reader for CSV, WKT and GeoJSON. Choose the format explicitly for JSON and plain text. **Export as** changes the preview, clipboard and download together. The single-file and batch map dialogs also export the calculated 2D footprint.
+
+| Format | Accepted input and output |
+| --- | --- |
+| BBox | JSON array in west, south, east, north order. Also accepts a comma list or a top-level bbox property. |
+| GeoJSON | Rectangle as Polygon, or MultiPolygon split at 180°. Also accepts a rectangular Feature or a standalone bbox object. Use the main checker for other geometries. |
+| WKT | 2D rectangular POLYGON or a two-part MULTIPOLYGON split at 180°. |
+| CSV | One data row with optional west,south,east,north or w,s,e,n header. |
+| [Leaflet](https://leafletjs.com/reference.html#latlngbounds) | Southwest and northeast corners in latitude, longitude order. The eastern longitude extends past 180° for wrapped bounds. |
+| [Overpass QL](https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL#Global_bounding_box_(bbox)) | Four comma-separated numbers in south, west, north, east order for the query filter. |
+
+Polygon and Overpass outputs require positive area. Points and lines can still use BBox or CSV. Conversions change the representation of a WGS84 extent and always use two dimensions. They do not transform the coordinate reference system.
+
+## Batch processing
+
+Open [Batch files](https://bboxfixer.com/#batch) or select multiple files on the homepage. Choose up to 50 GeoJSON or JSON files, each up to 5 MiB and together up to 50 MiB. A local module worker checks one file at a time using the same engine as the single-file checker. Stop retains completed rows. Run again to process the full list. Clear all removes files and results from this batch. Switching modes retains the single-file input and any current batch until reload.
+
+- Both edits are off by default. Select mismatch repair, add missing root bounds, or both. A request to add only a root is skipped when nested mismatches would also require repair.
+- The CSV report describes each original input and includes computed bounds, heights when present, errors and the repaired filename for changed copies. Repaired files are validated a second time before being offered individually or as a ZIP. Unchanged and failed files are excluded from the repaired ZIP.
+- Choose a format for the bounds ZIP to download a 2D extent for each eligible file. The button reports how many are included. A skipped row, an unusable root or a zero-area box in a polygon format can reduce the count. ZIP files use stored entries with unique UTF-8 names, so archives can be as large as their contents.
+- **Try 3 examples** demonstrates a mismatch, a missing dateline-spanning root and a matching 3D point. All processing runs locally. No file names, coordinates or contents are placed in URLs or browser storage.
 
 ## Search indexing
 

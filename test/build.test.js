@@ -8,7 +8,7 @@ import { basename, join } from 'node:path';
 
 const root = new URL('../', import.meta.url);
 const sources = [
-  'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'src', 'geojson-bbox-format', 'bbox-map',
+  'build.js', 'package.json', 'index.html', '404.html', 'styles.css', 'batch.css', 'src', 'geojson-bbox-format', 'bbox-map',
   '_headers', '_redirects', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'favicon.png', 'bbox-example.png',
 ];
 
@@ -20,7 +20,7 @@ test('publishes coherent versioned assets and the canonical page set', async () 
     const read = (path) => readFile(join(fixture, 'dist', path), 'utf8');
 
     async function readAsset(path) {
-      assert.match(path, /^\/assets\/[a-z]+\.[0-9a-f]{12}\.(js|css|svg)$/);
+      assert.match(path, /^\/assets\/[a-z-]+\.[0-9a-f]{12}\.(js|css|svg)$/);
       const content = await read(path);
       const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
       assert.equal(basename(path).split('.')[1], hash);
@@ -78,7 +78,32 @@ test('publishes coherent versioned assets and the canonical page set', async () 
       const workerScript = await readAsset(worker);
       assert.ok(workerScript.includes(`from './${basename(engine)}'`));
       await readAsset(engine);
-      return { styles, app, worker, engine };
+      const resolve = (script, name) => {
+        const file = script.match(new RegExp("'\\./(" + name + "[.][0-9a-f]{12}[.]js)'"))?.[1];
+        assert.ok(file, 'Missing built import of ' + name);
+        return '/assets/' + file;
+      };
+      assert.match(home, /id="file-input" type="file" multiple/);
+      assert.ok(home.includes('id="batch"') && guide.includes('href="/#batch"'));
+      for (const [page, name] of [[home, 'batch'], [map, 'converter']]) {
+        await readAsset(page.match(new RegExp('href="(/assets/' + name + '[.][0-9a-f]{12}[.]css)"'))[1]);
+      }
+      const queue = resolve(appScript, 'queue');
+      const queueScript = await readAsset(queue);
+      const batchWorker = resolve(queueScript, 'batch-worker');
+      const batch = resolve(queueScript, 'batch');
+      assert.equal(resolve(await readAsset(batchWorker), 'batch'), batch);
+      assert.equal(resolve(await readAsset(batch), 'engine'), engine);
+      assert.equal(resolve(queueScript, 'preview'), preview);
+      const converter = await readAsset(map.match(/src="(\/assets\/converter[.][0-9a-f]{12}[.]js)"/)[1]);
+      const output = resolve(converter, 'export');
+      const formats = resolve(converter, 'formats');
+      assert.equal(resolve(queueScript, 'export'), output);
+      assert.equal(resolve(previewScript, 'export'), output);
+      assert.equal(resolve(queueScript, 'formats'), formats);
+      assert.equal(resolve(await readAsset(output), 'formats'), formats);
+      assert.equal(resolve(await readAsset(formats), 'map'), mapAssets.find(([, url]) => url.endsWith('.js'))[1]);
+      return { styles, app, worker, engine, queue, batchWorker, batch };
     }
 
     build();
@@ -86,7 +111,7 @@ test('publishes coherent versioned assets and the canonical page set', async () 
     await appendFile(join(fixture, 'src/engine.js'), '\n// next synthetic release\n');
     build();
     const second = await inspectBuild();
-    for (const asset of ['app', 'worker', 'engine']) {
+    for (const asset of ['app', 'worker', 'engine', 'queue', 'batchWorker', 'batch']) {
       assert.notEqual(second[asset], first[asset]);
       await assert.rejects(read(first[asset]), { code: 'ENOENT' });
     }

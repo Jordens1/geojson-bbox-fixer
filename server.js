@@ -14,8 +14,13 @@ const types = {
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
 const pages = new Map([['/', 'index.html'], ['/geojson-bbox-format/', 'geojson-bbox-format/index.html'], ['/bbox-map/', 'bbox-map/index.html']]);
-const assets = new Set(['/styles.css', '/favicon.svg', '/favicon.png', '/bbox-example.png', '/robots.txt', '/sitemap.xml', '/src/app.js', '/src/preview.js', '/src/worker.js', '/src/engine.js', '/bbox-map/map.css', '/bbox-map/map.js', '/bbox-map/world.svg']);
-const versionedAssetPath = /^\/assets\/(?:(?:app|worker|engine|map|preview)\.[a-f0-9]{12}\.js|(?:styles|map)\.[a-f0-9]{12}\.css|world\.[a-f0-9]{12}\.svg)$/;
+const assets = new Set([
+  '/styles.css', '/batch.css', '/favicon.svg', '/favicon.png', '/bbox-example.png', '/robots.txt', '/sitemap.xml',
+  '/src/app.js', '/src/preview.js', '/src/worker.js', '/src/engine.js', '/src/batch.js', '/src/batch-worker.js',
+  '/src/queue.js', '/src/formats.js', '/src/export.js', '/src/converter.js',
+  '/bbox-map/map.css', '/bbox-map/converter.css', '/bbox-map/map.js', '/bbox-map/world.svg',
+]);
+const versionedAssetPath = /^\/assets\/(?:(?:app|worker|engine|map|preview|batch|batch-worker|queue|formats|export|converter)\.[a-f0-9]{12}\.js|(?:styles|map|batch|converter)\.[a-f0-9]{12}\.css|world\.[a-f0-9]{12}\.svg)$/;
 const redirects = new Map([
   ['/index.html', '/'], ['/geojson-bbox-mismatch-fixer', '/'], ['/geojson-bbox-mismatch-fixer/', '/'],
   ['/geojson-bbox-format', '/geojson-bbox-format/'], ['/geojson-bbox-format/index.html', '/geojson-bbox-format/'],

@@ -50,6 +50,7 @@
 }</code></pre>
       <p>The first point supplies the west edge (−122.50°), the second the south edge (37.70°), and the third both the east and north edges. A collection’s bbox must enclose the coordinates of all its children.</p>
       <p>To try it yourself, remove the <code>bbox</code> member and the comma before it. Paste the remaining object into the <a href="/#workflow">GeoJSON bbox calculator</a>. The result should match the four bounds above.</p>
+      <p>For a folder of GeoJSON files, <a href="/#batch">calculate all bounding boxes and save a CSV</a>. To convert one rectangle to WKT, Leaflet bounds or an Overpass filter, open the <a href="/bbox-map/#converter">bbox converter</a>.</p>
       <h2>Where elevation goes in a 3D bbox</h2>
       <p>For positions with elevation, each corner has three values. Write <code>[west, south, lowest, east, north, highest]</code>. For the points <code>[10, 42, 85]</code> and <code>[11, 41, 120]</code>, the bbox is <code>[10, 41, 85, 11, 42, 120]</code>. The third and sixth values are elevations in metres.</p>
       <h2>When the east longitude is smaller than the west</h2>

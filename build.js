@@ -28,26 +28,43 @@ for (const file of ['favicon.svg', 'favicon.png', 'bbox-example.png', '_headers'
 const mapFile = await writeAsset('map.js', await readSource('bbox-map/map.js'));
 const mapStyle = await writeAsset('map.css', await readSource('bbox-map/map.css'));
 const landFile = await writeAsset('world.svg', await readSource('bbox-map/world.svg'));
-const preview = replaceRequired(await readSource('src/preview.js'), "from '../bbox-map/map.js'", `from './${mapFile}'`);
-const previewFile = await writeAsset('preview.js', preview);
-const engineFile = await writeAsset('engine.js', await readSource('src/engine.js'));
-
-const worker = replaceRequired(await readSource('src/worker.js'), "from './engine.js'", `from './${engineFile}'`);
-const workerFile = await writeAsset('worker.js', worker);
-
-let app = replaceRequired(await readSource('src/app.js'), "from './engine.js'", `from './${engineFile}'`);
-app = replaceRequired(app, "new URL('./worker.js', import.meta.url)", `new URL('./${workerFile}', import.meta.url)`);
-app = replaceRequired(app, "import('./preview.js')", `import('./${previewFile}')`);
-const appFile = await writeAsset('app.js', app);
+// Emit dependencies first, then include their content hashes in every importing file.
+const exportsByPath = new Map([['../bbox-map/map.js', mapFile]]);
+async function moduleAsset(name, dependencies = []) {
+  let source = await readSource('src/' + name + '.js');
+  for (const path of dependencies) {
+    const filename = exportsByPath.get(path);
+    if (!filename) throw new Error('Unbuilt asset: ' + path);
+    source = replaceRequired(source, "'" + path + "'", "'./" + filename + "'");
+  }
+  const file = await writeAsset(name + '.js', source);
+  exportsByPath.set('./' + name + '.js', file);
+  return file;
+}
+await moduleAsset('engine');
+await moduleAsset('worker', ['./engine.js']);
+await moduleAsset('formats', ['../bbox-map/map.js']);
+await moduleAsset('export', ['./formats.js']);
+await moduleAsset('preview', ['../bbox-map/map.js', './export.js']);
+await moduleAsset('batch', ['./engine.js']);
+await moduleAsset('batch-worker', ['./batch.js']);
+await moduleAsset('queue', ['./batch.js', './export.js', './formats.js', './preview.js', './batch-worker.js']);
+const converterFile = await moduleAsset('converter', ['./formats.js', './export.js']);
+const appFile = await moduleAsset('app', ['./engine.js', './worker.js', './preview.js', './queue.js']);
+const batchStyle = await writeAsset('batch.css', await readSource('batch.css'));
+const converterStyle = await writeAsset('converter.css', await readSource('bbox-map/converter.css'));
 
 const stylesFile = await writeAsset('styles.css', await readSource('styles.css'));
 const styleLink = `href="/assets/${stylesFile}"`;
 for (const page of ['index.html', 'geojson-bbox-format/index.html', 'bbox-map/index.html', '404.html']) {
   let html = replaceRequired(await readSource(page), 'href="/styles.css"', styleLink);
   if (page === 'index.html') {
+    html = replaceRequired(html, 'href="/batch.css"', `href="/assets/${batchStyle}"`);
     html = replaceRequired(html, 'src="./src/app.js"', `src="/assets/${appFile}"`);
     html = replaceRequired(html, 'data-src="/bbox-map/world.svg"', `data-src="/assets/${landFile}"`);
   } else if (page === 'bbox-map/index.html') {
+    html = replaceRequired(html, 'href="/bbox-map/converter.css"', `href="/assets/${converterStyle}"`);
+    html = replaceRequired(html, 'src="/src/converter.js"', `src="/assets/${converterFile}"`);
     html = replaceRequired(html, 'src="/bbox-map/map.js"', `src="/assets/${mapFile}"`);
     html = replaceRequired(html, 'href="/bbox-map/map.css"', `href="/assets/${mapStyle}"`);
     html = replaceRequired(html, 'href="/bbox-map/world.svg"', `href="/assets/${landFile}"`);
